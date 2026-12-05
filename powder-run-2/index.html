@@ -21,7 +21,7 @@
    COLOUR fresh white snow, cool blue sun shadows, pine green, scarlet jacket, yellow board, ice blue flakes
    TYPE Fredoka for title, score and text
    LAYOUT canvas fills the screen; score top left, flakes top right; one card in the middle at rest */
-:root{--snow:#fbfdff;--groove:#d4e4f1;--shade:#b9d2e8;--spray:#a9c7e0;--pine:#2e8a5f;--pine-dark:#1a5e40;--pine-light:#4fb07f;--trunk:#7a4a2b;--rock:#7f91a3;--ink:#0e2236;--muted:#46607a;--accent:#ff4b3e;--accent-2:#ffc21a;--ice:#1597e5;--card:#ffffff;--edge:#d3e2ee;--cap:#ffffff;--sun:#fff1c2;--flurry:#c3d9ec;--ice-soft:#e8f4fd;--pad-bg:rgba(255,255,255,.72);--radius:20px;color-scheme:light}
+:root{--snow:#fbfdff;--groove:#d4e4f1;--shade:#b9d2e8;--spray:#a9c7e0;--pine:#2e8a5f;--pine-dark:#1a5e40;--pine-light:#4fb07f;--trunk:#7a4a2b;--rock:#7f91a3;--ink:#0e2236;--muted:#46607a;--accent:#ff4b3e;--accent-2:#ffc21a;--ice:#1597e5;--card:#ffffff;--edge:#d3e2ee;--cap:#ffffff;--sun:#fff1c2;--flurry:#c3d9ec;--ice-soft:#e8f4fd;--pad-bg:rgba(255,255,255,.72);--st-snow:#ffffff;--st-ice:#7cc4ea;--st-mud:#a58262;--st-mud-dark:#5e4129;--st-mud-hi:#c9a985;--puddle:#5e4129;--puddle-hi:#8d6b4b;--radius:20px;color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
@@ -64,6 +64,14 @@ button.cta{border:0;font-family:inherit;cursor:pointer}
 .pad{width:64px;height:64px;border-radius:999px;border:2px solid var(--edge);background:var(--pad-bg);color:var(--ink);display:grid;place-items:center;transition:transform 120ms ease,background-color 120ms ease,border-color 120ms ease}
 .pad svg{width:26px;height:26px}
 .pad.on{background:var(--ice);border-color:var(--ice);color:#fff;transform:scale(1.08)}
+:root[data-stage="ice"]{--snow:#e6f4fb;--groove:#c4e1f2;--shade:#9fc6e3;--spray:#a8d4ef;--pine:#4c9a8f;--pine-dark:#2f6f69;--pine-light:#7cc0b4;--trunk:#6b4a35;--rock:#8fa3b5;--cap:#ffffff;--sun:#f2fbff;--flurry:#b8dcf0}
+:root[data-stage="mud"]{--snow:#a58262;--groove:#8b6a4c;--shade:#7c5c40;--spray:#6e4f34;--pine:#3d6b3f;--pine-dark:#2b4f2e;--pine-light:#5a8a55;--trunk:#5a3a22;--rock:#7a7066;--cap:#d8c9b0;--sun:#f3d9a4;--flurry:#c9b79c;--puddle:#5e4129;--puddle-hi:#8d6b4b}
+:root[data-stage="mud"] .hud .lbl{color:var(--ink)}
+.pick-lbl{font-size:13px;font-weight:600;color:var(--muted);text-align:left;margin:0 0 6px 2px}
+.stages .rider{flex-direction:row;justify-content:center;gap:6px;padding:8px 4px;flex-wrap:wrap}
+.stages .rider svg{width:28px;height:28px}
+.stages .rider small{width:100%}
+@media (max-height:720px){h1{font-size:36px}.card{padding:18px 18px 14px}.sub{margin-bottom:12px}.riders{margin-bottom:12px}.rider svg{width:34px;height:34px}}
 @media (prefers-reduced-motion:reduce){.overlay,.card,.chip,.rider,.pad{transition:none}}
 </style>
 
@@ -79,10 +87,17 @@ button.cta{border:0;font-family:inherit;cursor:pointer}
       <h1>Powder Run 2</h1>
       <div class="by">by DAU</div>
       <p class="sub">Hold left or right to steer. Hold both to tuck for speed. Tap in the air to spin.</p>
-      <div class="riders" role="group" aria-label="Choose your ride">
+      <div class="pick-lbl" id="rideLbl">Ride</div>
+      <div class="riders" role="group" aria-labelledby="rideLbl">
         <button type="button" class="rider" data-rider="board" aria-pressed="true"><svg viewBox="0 0 44 44" aria-hidden="true"><rect x="17" y="3" width="10" height="38" rx="5" fill="var(--accent-2)" stroke="var(--ink)" stroke-width="1.5"/><path d="M8 20l28 4" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/><ellipse cx="22" cy="22" rx="7" ry="9" fill="var(--accent)"/><circle cx="23" cy="22" r="4.5" fill="var(--ink)"/></svg><b>Snowboard</b><small>Drifty</small></button>
         <button type="button" class="rider" data-rider="ski" aria-pressed="false"><svg viewBox="0 0 44 44" aria-hidden="true"><rect x="14" y="3" width="4" height="38" rx="2" fill="var(--accent-2)" stroke="var(--ink)" stroke-width="1"/><rect x="26" y="3" width="4" height="38" rx="2" fill="var(--accent-2)" stroke="var(--ink)" stroke-width="1"/><path d="M12 24L9 8M32 24l3-16" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="22" cy="22" rx="9" ry="7" fill="var(--accent)"/><circle cx="22" cy="24" r="4.5" fill="var(--ink)"/><ellipse cx="22" cy="27" rx="3.5" ry="1.6" fill="var(--accent-2)"/></svg><b>Ski</b><small>Sharp turns</small></button>
         <button type="button" class="rider" data-rider="sled" aria-pressed="false"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M12 4v31q0 6-4 6M32 4v31q0 6 4 6" fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-linecap="round"/><rect x="13" y="6" width="18" height="30" rx="5" fill="var(--accent)"/><path d="M14 13h16M14 20h16M14 27h16" stroke="var(--trunk)" stroke-width="1.4"/><ellipse cx="22" cy="18" rx="7" ry="8" fill="var(--ice)"/><circle cx="22" cy="25" r="4.5" fill="var(--ink)"/><circle cx="22" cy="22" r="2" fill="var(--accent-2)"/></svg><b>Sled</b><small>Fast, heavy</small></button>
+      </div>
+      <div class="pick-lbl" id="stageLbl">Stage</div>
+      <div class="riders stages" role="group" aria-labelledby="stageLbl">
+        <button type="button" class="rider" data-level="snow" aria-pressed="true"><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="var(--st-snow)" stroke="var(--edge)"/><path d="M14 6v16M7 10l14 8M7 18l14-8" stroke="var(--ice)" stroke-width="2" stroke-linecap="round"/></svg><b>Snow</b><small>Classic</small></button>
+        <button type="button" class="rider" data-level="ice" aria-pressed="false"><svg viewBox="0 0 28 28" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="8" fill="var(--st-ice)"/><path d="M6 9l6 4-2 6 7 3M12 13l8-5M17 22l4-6" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Ice</b><small>Fast, slippery</small></button>
+        <button type="button" class="rider" data-level="mud" aria-pressed="false"><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="var(--st-mud)"/><ellipse cx="15" cy="17" rx="8" ry="4" fill="var(--st-mud-dark)"/><ellipse cx="13" cy="16" rx="3" ry="1.2" fill="var(--st-mud-hi)"/></svg><b>Mud</b><small>Slow, puddles</small></button>
       </div>
       <button type="button" class="cta" id="startBtn"><span class="finger" aria-hidden="true"></span>Start</button>
       <div class="hint" id="bestStart">Best 0</div>
@@ -95,7 +110,7 @@ button.cta{border:0;font-family:inherit;cursor:pointer}
       <div class="big" id="finalScore">0</div>
       <div class="row"><span>Distance <b id="finalDist">0 m</b></span><span>Flakes <b id="finalFlakes">0</b></span><span>Best <b id="finalBest">0</b></span></div>
       <span class="cta"><span class="finger" aria-hidden="true"></span>Tap to ride again</span>
-      <div><button type="button" class="link" id="changeRide">Change ride</button></div>
+      <div><button type="button" class="link" id="changeRide">Change ride or stage</button></div>
     </div>
   </div>
 </div>
@@ -115,10 +130,18 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const DECO = { glint: 1, bump: 1 };
 
 const cs = getComputedStyle(document.documentElement);
-['snow','groove','shade','spray','pine','pine-dark','pine-light','trunk','rock','ink','muted','accent','accent-2','ice','cap','sun','flurry'].forEach(n => { C[n] = cs.getPropertyValue('--' + n).trim(); });
+function readColors() { ['snow','groove','shade','spray','pine','pine-dark','pine-light','trunk','rock','ink','muted','accent','accent-2','ice','cap','sun','flurry','puddle','puddle-hi'].forEach(n => { C[n] = cs.getPropertyValue('--' + n).trim(); }); }
+readColors();
 
+/* Stages: speed multiplies top speed, grip multiplies how fast you can change direction. */
+const STAGES = { snow: { name: 'Snow', speed: 1, grip: 1 }, ice: { name: 'Ice', speed: 1.3, grip: 0.62, cracks: true }, mud: { name: 'Mud', speed: 0.78, grip: 0.75, puddles: true } };
+let stageKey = 'snow';
+try { const v = localStorage.getItem('powder2-stage'); if (v && STAGES[v]) stageKey = v; } catch (e) { stageKey = 'snow'; }
+const bestKey = () => stageKey === 'snow' ? 'powder2-best' : 'powder2-best-' + stageKey;
 let best = 0;
-try { best = parseInt(localStorage.getItem('powder2-best') || '0', 10) || 0; } catch (e) { best = 0; }
+function loadBest() { try { best = parseInt(localStorage.getItem(bestKey()) || '0', 10) || 0; } catch (e) { best = 0; } }
+loadBest();
+const bestText = () => 'Best on ' + STAGES[stageKey].name + ' ' + best;
 const RIDERS = { board: { turn: 4.5, speed: 1 }, ski: { turn: 7.5, speed: 0.95 }, sled: { turn: 3.2, speed: 1.12 } };
 let riderKey = 'board';
 try { const v = localStorage.getItem('powder2-rider'); if (v && RIDERS[v]) riderKey = v; } catch (e) { riderKey = 'board'; }
@@ -129,6 +152,15 @@ function sides() {
   let l = keysHeld.left, r = keysHeld.right;
   for (const v of held.values()) { if (v < 0) l = true; else r = true; }
   return { l, r };
+}
+function pickStage(key) {
+  if (!STAGES[key]) return;
+  stageKey = key;
+  document.querySelectorAll('[data-level]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.level === key)));
+  if (key === 'snow') delete document.documentElement.dataset.stage; else document.documentElement.dataset.stage = key;
+  readColors(); loadBest(); $('bestStart').textContent = bestText();
+  if (S.state === 'ready' && W) reset();
+  try { localStorage.setItem('powder2-stage', key); } catch (e) { /* storage blocked */ }
 }
 function pickRider(key) {
   if (!RIDERS[key]) return;
@@ -153,7 +185,7 @@ const diff = () => Math.min(1, S.y / (10 * k) / 2500);
 function reset() {
   k = clamp(W / 400, 0.85, 1.35);
   seed = (Date.now() % 100000) + 1;
-  Object.assign(S, { x: W / 2, y: 0, vx: 0, vy: 0, dir: 1, drift: 0, objs: [], genY: H * 0.72, deco: -H, trail: [], parts: [], pops: [], flakes: 0, bonus: 0, dist: 0, score: 0, combo: 0, lastFlake: -9, nextMile: 250, banner: null, shake: 0, crashT: 0, spin: 0, R: RIDERS[riderKey], rk: riderKey, air: 0, airDur: 1, trickA: 0, trickT: 0, trickDir: 1, tuck: false, clearTo: 0, gapNext: false });
+  Object.assign(S, { x: W / 2, y: 0, vx: 0, vy: 0, dir: 1, drift: 0, objs: [], genY: H * 0.72, deco: -H, trail: [], parts: [], pops: [], flakes: 0, bonus: 0, dist: 0, score: 0, combo: 0, lastFlake: -9, nextMile: 250, banner: null, shake: 0, crashT: 0, spin: 0, R: RIDERS[riderKey], rk: riderKey, ST: STAGES[stageKey], air: 0, airDur: 1, trickA: 0, trickT: 0, trickDir: 1, tuck: false, clearTo: 0, gapNext: false });
   for (let i = -6; i < 12; i++) addEdgeTrees(i * 70 * k);
   spawn();
   snow.length = 0; lines.length = 0;
@@ -191,6 +223,10 @@ function spawn() {
         const px = fx + dir * j * 22 * k;
         if (px > m + 14 * k && px < W - m - 14 * k) S.objs.push({ t: 'flake', x: px, y: y + j * 26 * k, ph: rnd() * 6 });
       }
+    }
+    if (S.ST.puddles && y > H * 0.9 && rnd() < 0.45) {
+      const px = rr(m + 40 * k, W - m - 40 * k), py = y + rr(-30, 30) * k;
+      if (clearOf(px, py, 60 * k)) S.objs.push({ t: 'puddle', x: px, y: py, w: rr(50, 80) * k, h: rr(18, 28) * k });
     }
     if (y > H * 1.5 && y > S.clearTo && rnd() < 0.13) {
       const rx = rr(m + 50 * k, W - m - 50 * k);
@@ -252,10 +288,10 @@ function crash() {
 function gameOver() {
   S.state = 'over'; S.overAt = performance.now();
   const isBest = S.score > best;
-  if (isBest) { best = S.score; try { localStorage.setItem('powder2-best', String(best)); } catch (e) { /* storage blocked */ } }
+  if (isBest) { best = S.score; try { localStorage.setItem(bestKey(), String(best)); } catch (e) { /* storage blocked */ } }
   $('finalScore').textContent = S.score; $('finalDist').textContent = S.dist + ' m';
   $('finalFlakes').textContent = S.flakes; $('finalBest').textContent = best;
-  $('newBest').hidden = !isBest; $('bestStart').textContent = 'Best ' + best;
+  $('newBest').hidden = !isBest; $('bestStart').textContent = bestText();
   $('hud').hidden = true; $('pads').hidden = true; show('over', true);
 }
 
@@ -278,10 +314,10 @@ function play(dt) {
   S.tuck = l && r;
   const steer = S.tuck ? 0 : (r ? 1 : 0) - (l ? 1 : 0);
   $('padL').classList.toggle('on', l); $('padR').classList.toggle('on', r);
-  const vyT = (260 + 260 * diff()) * k * S.R.speed * (S.tuck ? 1.3 : 1);
+  const vyT = (260 + 260 * diff()) * k * S.R.speed * S.ST.speed * (S.tuck ? 1.3 : 1);
   S.vy += (vyT - S.vy) * Math.min(1, dt * 1.5);
   const tx = steer * S.vy * 0.85;
-  if (!S.air) S.vx += (tx - S.vx) * Math.min(1, dt * S.R.turn);
+  if (!S.air) S.vx += (tx - S.vx) * Math.min(1, dt * S.R.turn * S.ST.grip);
   S.drift = clamp((tx - S.vx) / Math.max(S.vy, 1), -0.9, 0.9);
   const slide = Math.abs(S.drift);
   S.x += S.vx * dt; S.y += S.vy * dt;
@@ -300,6 +336,14 @@ function play(dt) {
   if (S.x < m || S.x > W - m) { S.x = clamp(S.x, m, W - m); S.vx *= -0.25; crash(); return; }
   for (const o of S.objs) {
     if (o.edge || o.got || DECO[o.t] || Math.abs(o.y - S.y) > 50 * k) continue;
+    if (o.t === 'puddle') {
+      if (!S.air && ((S.x - o.x) / (o.w / 2)) ** 2 + ((S.y - o.y) / (o.h / 2)) ** 2 < 1) {
+        S.vy *= Math.pow(0.1, dt); S.vx *= Math.pow(0.4, dt);
+        if (!o.hit) { o.hit = S.time; puff(S.x, S.y, 16, 150, C.puddle); tone(140, 0.2, 'sine', 0.05, false); buzz(25); }
+        else if (rnd() < 0.4) puff(S.x, S.y, 1, 80, C['puddle-hi']);
+      }
+      continue;
+    }
     if (o.t === 'ramp') { if (!S.air && Math.abs(S.x - o.x) < 27 * k && S.y > o.y - 30 * k && S.y < o.y + 2 * k) launch(); continue; }
     const d = Math.hypot(o.x - S.x, (o.y - 4 * k) - S.y);
     if (o.t === 'flake') {
@@ -390,6 +434,14 @@ function flake(o) {
   ctx.restore();
 }
 function deco(o) {
+  if (o.t === 'bump' && S.ST.cracks) {
+    ctx.strokeStyle = C.shade; ctx.lineWidth = 1.4 * k; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.globalAlpha = 0.8;
+    ctx.beginPath(); ctx.moveTo(o.x - o.w / 2, o.y);
+    for (let i = 1; i <= 4; i++) ctx.lineTo(o.x - o.w / 2 + o.w * i / 4, o.y + Math.sin(i * 2.3 + o.w) * 6 * k);
+    ctx.moveTo(o.x, o.y + Math.sin(2 * 2.3 + o.w) * 6 * k); ctx.lineTo(o.x + 6 * k, o.y + 12 * k);
+    ctx.stroke(); ctx.globalAlpha = 1;
+    return;
+  }
   if (o.t === 'bump') {
     ctx.strokeStyle = C.groove; ctx.lineWidth = 2.5 * k; ctx.lineCap = 'round'; ctx.globalAlpha = 0.7;
     ctx.beginPath(); ctx.ellipse(o.x, o.y, o.w / 2, o.w / 6, 0, Math.PI * 0.05, Math.PI * 0.6); ctx.stroke(); ctx.globalAlpha = 1;
@@ -402,7 +454,7 @@ function deco(o) {
   ctx.beginPath(); ctx.moveTo(o.x - r, o.y); ctx.lineTo(o.x + r, o.y); ctx.moveTo(o.x, o.y - r); ctx.lineTo(o.x, o.y + r); ctx.stroke();
 }
 function shadow(o) {
-  if (o.t === 'flake' || o.t === 'ramp' || DECO[o.t]) return;
+  if (o.t === 'flake' || o.t === 'ramp' || o.t === 'puddle' || DECO[o.t]) return;
   const s = o.s * k;
   ctx.fillStyle = C.shade;
   ctx.beginPath(); ctx.ellipse(o.x + 12 * s, o.y + 2 * s, (o.t === 'rock' ? 17 : 20) * s, 6 * s, 0.3, 0, Math.PI * 2); ctx.fill();
@@ -462,6 +514,18 @@ function drawSled(lean) {
   ctx.fillStyle = C['accent-2'];
   ctx.beginPath(); ctx.arc(lean * 0.5, 1 * k, 2.4 * k, 0, Math.PI * 2); ctx.fill();
 }
+function puddle(o) {
+  ctx.fillStyle = C.puddle;
+  ctx.beginPath(); ctx.ellipse(o.x, o.y, o.w / 2, o.h / 2, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = C['puddle-hi']; ctx.globalAlpha = 0.7;
+  ctx.beginPath(); ctx.ellipse(o.x - o.w * 0.15, o.y - o.h * 0.15, o.w * 0.18, o.h * 0.12, -0.2, 0, Math.PI * 2); ctx.fill();
+  if (o.hit && S.time - o.hit < 1) {
+    const t = S.time - o.hit;
+    ctx.strokeStyle = C['puddle-hi']; ctx.lineWidth = 2 * k; ctx.globalAlpha = 1 - t;
+    ctx.beginPath(); ctx.ellipse(o.x, o.y, o.w / 2 * (0.4 + t * 0.6), o.h / 2 * (0.4 + t * 0.6), 0, 0, Math.PI * 2); ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+}
 function ramp(o) {
   const w = 52 * k, l = 30 * k, x = o.x - w / 2, y = o.y - l;
   ctx.fillStyle = C.shade;
@@ -490,6 +554,7 @@ function render() {
   ctx.save(); ctx.translate(sx, sy - camY());
   const vis = S.objs.filter(o => !o.got && o.y > camY() - 60 * k && o.y < camY() + H + 80 * k).sort((a, b) => a.y - b.y);
   vis.forEach(o => { if (DECO[o.t]) deco(o); });
+  vis.forEach(o => { if (o.t === 'puddle') puddle(o); });
   vis.forEach(o => { if (o.t === 'ramp') ramp(o); });
   const tr = S.trail;
   if (tr.length > 1) {
@@ -506,7 +571,7 @@ function render() {
   vis.forEach(shadow);
   let drawn = false;
   for (const o of vis) {
-    if (DECO[o.t] || o.t === 'ramp') continue;
+    if (DECO[o.t] || o.t === 'ramp' || o.t === 'puddle') continue;
     if (!drawn && !S.air && o.y > S.y) { rider(); drawn = true; }
     if (o.t === 'tree') tree(o); else if (o.t === 'rock') rock(o); else flake(o);
   }
@@ -543,7 +608,7 @@ function frame(t) {
 
 function start(data) {
   if (data && typeof data.best === 'number' && data.best > best) best = data.best;
-  $('bestStart').textContent = 'Best ' + best;
+  $('bestStart').textContent = bestText();
   resize();
   window.addEventListener('resize', resize);
   $('stage').addEventListener('pointerdown', e => {
@@ -564,9 +629,15 @@ function start(data) {
     if (S.state !== 'over') return;
     show('over', false); S.state = 'ready'; reset(); show('start', true);
   });
+  document.querySelectorAll('[data-level]').forEach(b => b.addEventListener('click', () => pickStage(b.dataset.level)));
+  pickStage(stageKey);
   pickRider(riderKey);
   window.addEventListener('keydown', e => {
     if ((e.code === 'Space' || e.code === 'Enter') && e.target.closest && e.target.closest('button')) return;
+    if (S.state === 'ready' && (e.code === 'ArrowUp' || e.code === 'ArrowDown')) {
+      e.preventDefault(); const ks = Object.keys(STAGES);
+      pickStage(ks[(ks.indexOf(stageKey) + (e.code === 'ArrowDown' ? 1 : ks.length - 1)) % ks.length]); return;
+    }
     if (S.state === 'ready' && (e.code === 'ArrowLeft' || e.code === 'ArrowRight')) {
       e.preventDefault(); const ks = Object.keys(RIDERS);
       pickRider(ks[(ks.indexOf(riderKey) + (e.code === 'ArrowRight' ? 1 : ks.length - 1)) % ks.length]); return;
