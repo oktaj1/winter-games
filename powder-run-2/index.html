@@ -21,13 +21,15 @@
    COLOUR fresh white snow, cool blue sun shadows, pine green, scarlet jacket, yellow board, ice blue flakes
    TYPE Fredoka for title, score and text
    LAYOUT canvas fills the screen; score top left, flakes top right; one card in the middle at rest */
-:root{--snow:#fbfdff;--groove:#d4e4f1;--shade:#b9d2e8;--spray:#a9c7e0;--pine:#2e8a5f;--pine-dark:#1a5e40;--pine-light:#4fb07f;--trunk:#7a4a2b;--rock:#7f91a3;--ink:#0e2236;--muted:#46607a;--accent:#ff4b3e;--accent-2:#ffc21a;--ice:#1597e5;--card:#ffffff;--edge:#d3e2ee;--cap:#ffffff;--sun:#fff1c2;--flurry:#c3d9ec;--ice-soft:#e8f4fd;--pad-bg:rgba(255,255,255,.72);--scrim:rgba(14,34,54,.28);--danger:#c62f24;--st-snow:#ffffff;--st-ice:#7cc4ea;--st-mud:#a58262;--st-mud-dark:#5e4129;--st-mud-hi:#c9a985;--puddle:#5e4129;--puddle-hi:#8d6b4b;--radius:20px;color-scheme:light}
+:root{--snow:#fbfdff;--groove:#d4e4f1;--shade:#b9d2e8;--spray:#a9c7e0;--pine:#2e8a5f;--pine-dark:#1a5e40;--pine-light:#4fb07f;--trunk:#7a4a2b;--rock:#7f91a3;--ink:#0e2236;--muted:#46607a;--accent:#ff4b3e;--accent-2:#ffc21a;--ice:#1597e5;--card:#ffffff;--edge:#d3e2ee;--cap:#ffffff;--sun:#fff1c2;--flurry:#c3d9ec;--ice-soft:#e8f4fd;--pad-bg:rgba(255,255,255,.72);--scrim:rgba(14,34,54,.28);--danger:#c62f24;--st-snow:#ffffff;--st-ice:#7cc4ea;--st-mud:#a58262;--st-mud-dark:#5e4129;--st-mud-hi:#c9a985;--puddle:#5e4129;--puddle-hi:#8d6b4b;--coin-edge:#a86b00;--radius:20px;color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
 body{background:var(--snow);color:var(--ink);font:16px/1.4 Fredoka,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #stage{position:fixed;inset:0;touch-action:none;cursor:pointer}
 #game{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* Mud: tilt the slope away from the camera so it reads as a steep mountain. Rider sits on the pivot line. */
+#stage.steep #game{inset:auto;left:-35%;top:0;width:170%;height:170%;transform-origin:50% 17.6%;transform:perspective(900px) rotateX(-28deg)}
 .hud{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;padding:calc(env(safe-area-inset-top,0px) + 14px) max(5vw,16px,env(safe-area-inset-right,0px)) 0 max(5vw,16px,env(safe-area-inset-left,0px));pointer-events:none}
 .stat{display:flex;flex-direction:column;gap:2px}
 .stat.r{align-items:flex-end}
@@ -49,7 +51,7 @@ h1{margin:0 0 6px;font-size:44px;line-height:1.05;letter-spacing:-.02em;font-wei
 .hint{margin-top:12px;font-size:13px;color:var(--muted)}
 .by{display:inline-block;margin:0 0 10px;background:var(--ink);color:#fff;font-weight:700;font-size:14px;letter-spacing:.02em;border-radius:999px;padding:3px 12px}
 .overlay .card{pointer-events:auto}
-.riders{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 16px}
+.riders{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin:0 0 16px}
 .rider{appearance:none;font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--edge);border-radius:14px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;min-height:44px;transition:border-color 150ms ease,background-color 150ms ease}
 .rider svg{width:44px;height:44px}
 .rider b{font-size:15px;font-weight:600}
@@ -111,7 +113,7 @@ button.cta[disabled]{opacity:.6;cursor:default}
   <canvas id="game"></canvas>
   <div class="hud" id="hud" hidden>
     <div class="stat"><span class="lbl">Score</span><span class="val" id="score">0</span></div>
-    <div class="stat r"><span class="lbl">Flakes</span><span class="val sm"><span class="chip" id="combo" hidden>x2</span><span id="flakes">0</span></span></div>
+    <div class="stat r"><span class="lbl" id="collectLbl">Flakes</span><span class="val sm"><span class="chip" id="combo" hidden>x2</span><span id="flakes">0</span></span></div>
   </div>
   <div class="pads" id="pads" hidden><div class="pad" id="padL"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M16 5l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="pad" id="padR"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M10 5l8 8-8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
   <div class="overlay" id="startView">
@@ -124,6 +126,8 @@ button.cta[disabled]{opacity:.6;cursor:default}
         <button type="button" class="rider" data-rider="board" aria-pressed="true"><svg viewBox="0 0 44 44" aria-hidden="true"><rect x="17" y="3" width="10" height="38" rx="5" fill="var(--accent-2)" stroke="var(--ink)" stroke-width="1.5"/><path d="M8 20l28 4" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/><ellipse cx="22" cy="22" rx="7" ry="9" fill="var(--accent)"/><circle cx="23" cy="22" r="4.5" fill="var(--ink)"/></svg><b>Snowboard</b><small>Drifty</small></button>
         <button type="button" class="rider" data-rider="ski" aria-pressed="false"><svg viewBox="0 0 44 44" aria-hidden="true"><rect x="14" y="3" width="4" height="38" rx="2" fill="var(--accent-2)" stroke="var(--ink)" stroke-width="1"/><rect x="26" y="3" width="4" height="38" rx="2" fill="var(--accent-2)" stroke="var(--ink)" stroke-width="1"/><path d="M12 24L9 8M32 24l3-16" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="22" cy="22" rx="9" ry="7" fill="var(--accent)"/><circle cx="22" cy="24" r="4.5" fill="var(--ink)"/><ellipse cx="22" cy="27" rx="3.5" ry="1.6" fill="var(--accent-2)"/></svg><b>Ski</b><small>Sharp turns</small></button>
         <button type="button" class="rider" data-rider="sled" aria-pressed="false"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M12 4v31q0 6-4 6M32 4v31q0 6 4 6" fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-linecap="round"/><rect x="13" y="6" width="18" height="30" rx="5" fill="var(--accent)"/><path d="M14 13h16M14 20h16M14 27h16" stroke="var(--trunk)" stroke-width="1.4"/><ellipse cx="22" cy="18" rx="7" ry="8" fill="var(--ice)"/><circle cx="22" cy="25" r="4.5" fill="var(--ink)"/><circle cx="22" cy="22" r="2" fill="var(--accent-2)"/></svg><b>Sled</b><small>Fast, heavy</small></button>
+        <button type="button" class="rider" data-rider="bike" aria-pressed="false" hidden><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="10" cy="31" r="7" fill="none" stroke="var(--ink)" stroke-width="2.5"/><circle cx="34" cy="31" r="7" fill="none" stroke="var(--ink)" stroke-width="2.5"/><path d="M10 31l8-12h12l4 12M18 19l6 12H10M30 19l-2-5h-4" fill="none" stroke="var(--ice)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="22" cy="9" r="4" fill="var(--accent)"/></svg><b>Bike</b><small>Sharp turns</small></button>
+        <button type="button" class="rider" data-rider="ring" aria-pressed="false" hidden><svg viewBox="0 0 44 44" aria-hidden="true"><ellipse cx="12" cy="31" rx="10" ry="5" fill="var(--accent-2)" stroke="var(--ink)" stroke-width="1.5"/><circle cx="12" cy="23" r="4" fill="var(--ink)"/><path d="M21 28q6 4 9-1" fill="none" stroke="var(--ink)" stroke-width="1.3"/><circle cx="30" cy="34" r="3.5" fill="var(--ink)"/><circle cx="40" cy="34" r="3.5" fill="var(--ink)"/><path d="M29 30h11l-3-6h-6z" fill="var(--accent)"/><circle cx="34" cy="20" r="3" fill="var(--ink)"/></svg><b>Ring</b><small>Pulled by a motor</small></button>
       </div>
       <div class="pick-lbl" id="stageLbl">Stage</div>
       <div class="riders stages" role="group" aria-labelledby="stageLbl">
@@ -161,7 +165,7 @@ button.cta[disabled]{opacity:.6;cursor:default}
       <span class="tag" id="newBest" hidden>New best</span>
       <div class="lbl">Wiped out</div>
       <div class="big" id="finalScore">0</div>
-      <div class="row"><span>Distance <b id="finalDist">0 m</b></span><span>Flakes <b id="finalFlakes">0</b></span><span>Best <b id="finalBest">0</b></span></div>
+      <div class="row"><span>Distance <b id="finalDist">0 m</b></span><span><span id="finalCollectLbl">Flakes</span> <b id="finalFlakes">0</b></span><span>Best <b id="finalBest">0</b></span></div>
       <form class="entry" id="entry" hidden novalidate>
         <label class="entry-t" for="nick">Join the leaderboard</label>
         <span class="entry-sub">Pick a nickname. You only do this once.</span>
@@ -198,7 +202,7 @@ function readColors() { ['snow','groove','shade','spray','pine','pine-dark','pin
 readColors();
 
 /* Stages: speed multiplies top speed, grip multiplies how fast you can change direction. */
-const STAGES = { snow: { name: 'Snow', speed: 1, grip: 1 }, ice: { name: 'Ice', speed: 1.3, grip: 0.62, cracks: true }, mud: { name: 'Mud', speed: 0.78, grip: 0.75, puddles: true } };
+const STAGES = { snow: { name: 'Snow', speed: 1, grip: 1 }, ice: { name: 'Ice', speed: 1.3, grip: 0.62, cracks: true }, mud: { name: 'Mud', speed: 0.78, grip: 0.75, mud: true, steep: true, puddles: true } };
 let stageKey = 'snow';
 try { const v = localStorage.getItem('powder2-stage'); if (v && STAGES[v]) stageKey = v; } catch (e) { stageKey = 'snow'; }
 const bestKey = () => stageKey === 'snow' ? 'powder2-best' : 'powder2-best-' + stageKey;
@@ -385,7 +389,11 @@ async function onRenameSubmit(ev) {
 }
 function openLb() { lbOpen = true; renderWho(); $('renameForm').hidden = true; show('lb', true); lbShow(stageKey); }
 function closeLb() { lbOpen = false; show('lb', false); }
-const RIDERS = { board: { turn: 4.5, speed: 1 }, ski: { turn: 7.5, speed: 0.95 }, sled: { turn: 3.2, speed: 1.12 } };
+const RIDERS = { board: { turn: 4.5, speed: 1 }, ski: { turn: 7.5, speed: 0.95 }, sled: { turn: 3.2, speed: 1.12 }, bike: { turn: 6.5, speed: 0.95 }, ring: { turn: 3.4, speed: 1.08 } };
+const RIDE_SETS = { snow: ['board', 'ski', 'sled'], ice: ['board', 'ski', 'sled'], mud: ['bike', 'ring'] };
+const rideStoreKey = () => stageKey === 'mud' ? 'powder2-rider-mud' : 'powder2-rider';
+/* Canvas size can be larger than the screen (steep view). W/H stay the play area; CW/CH/OX describe the canvas. */
+let CW = 0, CH = 0, OX = 0, RF = 0.3;
 let riderKey = 'board';
 try { const v = localStorage.getItem('powder2-rider'); if (v && RIDERS[v]) riderKey = v; } catch (e) { riderKey = 'board'; }
 const S = { state: 'ready', time: 0, overAt: 0 };
@@ -402,44 +410,59 @@ function pickStage(key) {
   document.querySelectorAll('[data-level]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.level === key)));
   if (key === 'snow') delete document.documentElement.dataset.stage; else document.documentElement.dataset.stage = key;
   readColors(); loadBest(); $('bestStart').textContent = bestText();
-  if (S.state === 'ready' && W) reset();
+  const mud = !!STAGES[key].mud;
+  $('stage').classList.toggle('steep', !!STAGES[key].steep);
+  $('collectLbl').textContent = mud ? 'Coins' : 'Flakes'; $('finalCollectLbl').textContent = mud ? 'Coins' : 'Flakes';
+  const set = RIDE_SETS[key];
+  document.querySelectorAll('[data-rider]').forEach(b => { b.hidden = !set.includes(b.dataset.rider); });
+  let saved = null; try { saved = localStorage.getItem(rideStoreKey()); } catch (e) { saved = null; }
+  riderKey = set.includes(saved) ? saved : set.includes(riderKey) ? riderKey : set[0];
+  document.querySelectorAll('[data-rider]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.rider === riderKey)));
+  if (W) resize();
   try { localStorage.setItem('powder2-stage', key); } catch (e) { /* storage blocked */ }
 }
 function pickRider(key) {
-  if (!RIDERS[key]) return;
+  if (!RIDERS[key] || !RIDE_SETS[stageKey].includes(key)) return;
   riderKey = key;
   document.querySelectorAll('[data-rider]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.rider === key)));
   if (S.state === 'ready') { S.R = RIDERS[key]; S.rk = key; S.trail = []; }
-  try { localStorage.setItem('powder2-rider', key); } catch (e) { /* storage blocked */ }
+  try { localStorage.setItem(rideStoreKey(), key); } catch (e) { /* storage blocked */ }
 }
 const snow = [], lines = [];
 
 function resize() {
-  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const steep = $('stage').classList.contains('steep');
+  dpr = Math.min(window.devicePixelRatio || 1, steep ? 1.5 : 2);
   W = window.innerWidth; H = window.innerHeight;
-  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  CW = steep ? Math.round(W * 1.7) : W; CH = steep ? Math.round(H * 1.7) : H;
+  OX = (CW - W) / 2; RF = steep ? 0.176 : 0.3;
+  cv.width = Math.round(CW * dpr); cv.height = Math.round(CH * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   if (S.state === 'ready') reset();
 }
 const margin = () => 22 * k;
-const camY = () => S.y - H * 0.3;
+const camY = () => S.y - CH * RF;
 const diff = () => Math.min(1, S.y / (10 * k) / 2500);
 
 function reset() {
   k = clamp(W / 400, 0.85, 1.35);
   seed = (Date.now() % 100000) + 1;
-  Object.assign(S, { x: W / 2, y: 0, vx: 0, vy: 0, dir: 1, drift: 0, objs: [], genY: H * 0.72, deco: -H, trail: [], parts: [], pops: [], flakes: 0, bonus: 0, dist: 0, score: 0, combo: 0, lastFlake: -9, nextMile: 250, banner: null, shake: 0, crashT: 0, spin: 0, R: RIDERS[riderKey], rk: riderKey, ST: STAGES[stageKey], air: 0, airDur: 1, trickA: 0, trickT: 0, trickDir: 1, tuck: false, clearTo: 0, gapNext: false });
+  Object.assign(S, { x: W / 2, y: 0, vx: 0, vy: 0, dir: 1, drift: 0, objs: [], genY: H * 0.72, deco: -H, trail: [], parts: [], pops: [], flakes: 0, bonus: 0, dist: 0, score: 0, combo: 0, lastFlake: -9, nextMile: 250, banner: null, shake: 0, crashT: 0, spin: 0, R: RIDERS[riderKey], rk: riderKey, ST: STAGES[stageKey], air: 0, airDur: 1, trickA: 0, trickT: 0, trickDir: 1, tuck: false, clearTo: 0, gapNext: false, mx: W / 2, mvx: 0 });
   for (let i = -6; i < 12; i++) addEdgeTrees(i * 70 * k);
   spawn();
   snow.length = 0; lines.length = 0;
-  for (let i = 0; i < (reduce ? 20 : 50); i++) snow.push({ x: rnd() * W, y: rnd() * H, r: rr(1, 2.6) * k, p: rnd() * 6 });
-  for (let i = 0; i < 14; i++) lines.push({ x: rnd() * W, y: rnd() * H, l: rr(30, 80) * k });
+  for (let i = 0; i < (reduce ? 20 : 50); i++) snow.push({ x: rnd() * CW, y: rnd() * CH, r: rr(1, 2.6) * k, p: rnd() * 6 });
+  for (let i = 0; i < 14; i++) lines.push({ x: rnd() * CW, y: rnd() * CH, l: rr(30, 80) * k });
 }
 
 function addEdgeTrees(y) {
   const m = margin();
   S.objs.push({ t: 'tree', edge: true, x: rr(-10 * k, m - 6 * k), y: y + rr(0, 40 * k), s: rr(1, 1.4) });
   S.objs.push({ t: 'tree', edge: true, x: W - rr(-10 * k, m - 6 * k), y: y + rr(0, 40 * k), s: rr(1, 1.4) });
+  if (OX > 0) for (const side of [-1, 1]) for (let i = 0; i < 3; i++) {
+    const off = rr(8 * k, OX), x = side < 0 ? -off : W + off;
+    S.objs.push(rnd() < 0.45 ? { t: 'rock', edge: true, x, y: y + rr(0, 70 * k), s: rr(1.2, 2.2) } : { t: 'tree', edge: true, x, y: y + rr(0, 70 * k), s: rr(1.1, 1.7) });
+  }
 }
 function clearOf(x, y, d) {
   for (let i = S.objs.length - 1; i >= 0 && i > S.objs.length - 40; i--) {
@@ -450,12 +473,12 @@ function clearOf(x, y, d) {
 }
 function spawn() {
   const m = margin();
-  while (S.deco < camY() + H + 140 * k) {
+  while (S.deco < camY() + CH + 140 * k) {
     S.deco += rr(30, 60) * k;
     S.objs.push({ t: 'glint', x: rr(0, W), y: S.deco, ph: rnd() * 6 });
     if (rnd() < 0.35) S.objs.push({ t: 'bump', x: rr(m, W - m), y: S.deco, w: rr(30, 60) * k });
   }
-  while (S.genY < camY() + H + 140 * k) {
+  while (S.genY < camY() + CH + 140 * k) {
     const d = diff();
     S.genY += rr(70, 120) * k * (1 - d * 0.4);
     const y = S.genY;
@@ -595,8 +618,9 @@ function play(dt) {
         o.got = true; S.flakes++;
         S.combo = S.time - S.lastFlake < 1.6 ? Math.min(5, S.combo + 1) : 1; S.lastFlake = S.time;
         S.bonus += 10 * S.combo;
-        pop(o.x, o.y, '+' + 10 * S.combo + (S.combo > 1 ? '  x' + S.combo : ''), C.ice);
-        puff(o.x, o.y, 10, 120, C.ice); tone(700 + S.combo * 120, 0.12, 'sine', 0.05, true); buzz(10);
+        const cc = S.ST.mud ? C['coin-edge'] : C.ice;
+        pop(o.x, o.y, '+' + 10 * S.combo + (S.combo > 1 ? '  x' + S.combo : ''), cc);
+        puff(o.x, o.y, 10, 120, S.ST.mud ? C['accent-2'] : C.ice); tone(700 + S.combo * 120, 0.12, 'sine', 0.05, true); buzz(10);
       }
     } else if (S.air > 0) { continue; }
     else if (d < (o.t === 'rock' ? 10 : 9) * k * o.s + 6 * k) { crash(); return; }
@@ -616,6 +640,7 @@ function play(dt) {
 function update(dt) {
   S.time += dt;
   if (S.state === 'play') play(dt);
+  if (S.rk === 'ring') motorStep(dt);
   else if (S.state === 'crash' || S.state === 'over') {
     S.vx *= Math.pow(0.04, dt); S.vy *= Math.pow(0.04, dt);
     S.x += S.vx * dt; S.y += S.vy * dt;
@@ -634,10 +659,10 @@ function update(dt) {
   const scroll = S.state === 'play' ? S.vy : 0;
   for (const f of snow) {
     f.y += (24 * k - scroll * 0.3) * dt; f.x += Math.sin(S.time + f.p) * 12 * dt;
-    if (f.y > H + 5) f.y = -5; if (f.y < -5) f.y = H + 5;
-    if (f.x > W + 5) f.x = -5; if (f.x < -5) f.x = W + 5;
+    if (f.y > CH + 5) f.y = -5; if (f.y < -5) f.y = CH + 5;
+    if (f.x > CW + 5) f.x = -5; if (f.x < -5) f.x = CW + 5;
   }
-  for (const l of lines) { l.y -= scroll * 1.6 * dt; if (l.y < -l.l) { l.y = H + rnd() * 60; l.x = rnd() * W; } }
+  for (const l of lines) { l.y -= scroll * 1.6 * dt; if (l.y < -l.l) { l.y = CH + rnd() * 60; l.x = rnd() * CW; } }
   S.shake *= Math.pow(0.02, dt);
 }
 
@@ -650,9 +675,11 @@ function tree(o) {
     ctx.beginPath(); ctx.moveTo(x, ty - th); ctx.lineTo(x - tw / 2, ty); ctx.lineTo(x, ty); ctx.fill();
     ctx.fillStyle = C.pine;
     ctx.beginPath(); ctx.moveTo(x, ty - th); ctx.lineTo(x + tw / 2, ty); ctx.lineTo(x, ty); ctx.fill();
+    if (S.ST.mud) continue;
     ctx.fillStyle = C.cap;
     ctx.beginPath(); ctx.moveTo(x - tw / 2, ty); ctx.quadraticCurveTo(x - tw / 4, ty - 4 * s, x - 2 * s, ty - 1 * s); ctx.lineTo(x - tw / 2 + 2 * s, ty); ctx.fill();
   }
+  if (S.ST.mud) return;
   const tipY = y - 6 * s - 2 * h * 0.26 - h * 0.46;
   ctx.fillStyle = C.cap;
   ctx.beginPath(); ctx.moveTo(x, tipY); ctx.lineTo(x - 6 * s, tipY + 10 * s); ctx.quadraticCurveTo(x, tipY + 7 * s, x + 6 * s, tipY + 10 * s); ctx.fill();
@@ -661,10 +688,21 @@ function rock(o) {
   const s = o.s * k;
   ctx.fillStyle = C.rock;
   ctx.beginPath(); ctx.ellipse(o.x, o.y - 5 * s, 14 * s, 10 * s, 0, 0, Math.PI * 2); ctx.fill();
+  if (S.ST.mud) { ctx.fillStyle = C.groove; ctx.beginPath(); ctx.ellipse(o.x + 3 * s, o.y - 3 * s, 8 * s, 4 * s, 0.3, 0, Math.PI * 2); ctx.fill(); return; }
   ctx.fillStyle = C.cap;
   ctx.beginPath(); ctx.ellipse(o.x - 2 * s, o.y - 10 * s, 9 * s, 4.5 * s, -0.2, 0, Math.PI * 2); ctx.fill();
 }
+function coin(o) {
+  const r = 8 * k, bob = Math.sin(S.time * 3 + o.ph) * 2 * k, w = Math.max(0.18, Math.abs(Math.cos(S.time * 3 + o.ph)));
+  ctx.save(); ctx.translate(o.x, o.y - 10 * k + bob); ctx.scale(w, 1);
+  ctx.fillStyle = C['accent-2']; ctx.strokeStyle = C['coin-edge']; ctx.lineWidth = 2 * k;
+  ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.lineWidth = 1.4 * k; ctx.beginPath(); ctx.arc(0, 0, r * 0.6, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = '#ffffff'; ctx.globalAlpha = 0.6; ctx.beginPath(); ctx.ellipse(-r * 0.35, -r * 0.35, r * 0.18, r * 0.32, 0.6, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
 function flake(o) {
+  if (S.ST.mud) { coin(o); return; }
   const r = 9 * k, bob = Math.sin(S.time * 3 + o.ph) * 2 * k;
   ctx.save(); ctx.translate(o.x, o.y - 10 * k + bob); ctx.rotate(S.time * 0.8 + o.ph);
   ctx.globalAlpha = 0.18; ctx.fillStyle = C.ice;
@@ -691,6 +729,7 @@ function deco(o) {
     ctx.beginPath(); ctx.ellipse(o.x, o.y, o.w / 2, o.w / 6, 0, Math.PI * 0.05, Math.PI * 0.6); ctx.stroke(); ctx.globalAlpha = 1;
     return;
   }
+  if (S.ST.mud) return;
   const tw = (Math.sin(S.time * 4 + o.ph * 3) + 1) / 2;
   if (tw < 0.55) return;
   const r = (tw - 0.5) * 9 * k;
@@ -715,7 +754,7 @@ function rider() {
   const sc = 1 + h * 0.45; ctx.scale(sc, sc);
   ctx.rotate(crashed ? a + S.spin : a - S.drift * (S.rk === 'ski' ? 0.7 : 1.2) + S.trickA * S.trickDir);
   const lean = crashed ? 0 : S.drift * 6 * k;
-  if (S.rk === 'ski') drawSkier(lean); else if (S.rk === 'sled') drawSled(lean); else drawBoarder(lean);
+  if (S.rk === 'ski') drawSkier(lean); else if (S.rk === 'sled') drawSled(lean); else if (S.rk === 'bike') drawBike(lean); else if (S.rk === 'ring') drawRing(lean); else drawBoarder(lean);
   ctx.restore();
 }
 function drawBoarder(lean) {
@@ -770,6 +809,75 @@ function puddle(o) {
   }
   ctx.globalAlpha = 1;
 }
+function drawBike(lean) {
+  ctx.fillStyle = C.ink;
+  ctx.beginPath(); ctx.roundRect(-2.5 * k, 7 * k, 5 * k, 14 * k, 2.5 * k); ctx.fill();
+  ctx.beginPath(); ctx.roundRect(-2.5 * k, -21 * k, 5 * k, 14 * k, 2.5 * k); ctx.fill();
+  ctx.strokeStyle = C.ice; ctx.lineWidth = 3 * k; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(0, -9 * k); ctx.lineTo(0, 9 * k); ctx.stroke();
+  ctx.strokeStyle = C.ink; ctx.lineWidth = 2.4 * k;
+  ctx.beginPath(); ctx.moveTo(-9 * k, 9 * k - lean * 0.3); ctx.lineTo(9 * k, 9 * k + lean * 0.3); ctx.stroke();
+  ctx.strokeStyle = C.accent; ctx.lineWidth = 3 * k;
+  ctx.beginPath(); ctx.moveTo(lean * 0.5 - 5 * k, 0); ctx.lineTo(-8 * k, 9 * k); ctx.moveTo(lean * 0.5 + 5 * k, 0); ctx.lineTo(8 * k, 9 * k); ctx.stroke();
+  ctx.fillStyle = C.accent;
+  ctx.beginPath(); ctx.ellipse(lean * 0.5, -2 * k, 7 * k, 9 * k, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = C['accent-2'];
+  ctx.beginPath(); ctx.ellipse(lean * 0.5, 4 * k, 5 * k, 6 * k, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = C.ink; ctx.lineWidth = 1.2 * k;
+  ctx.beginPath(); ctx.moveTo(lean * 0.5 - 2 * k, 0); ctx.lineTo(lean * 0.5 - 2 * k, 8 * k); ctx.moveTo(lean * 0.5 + 2 * k, 0); ctx.lineTo(lean * 0.5 + 2 * k, 8 * k); ctx.stroke();
+}
+function drawRing(lean) {
+  ctx.fillStyle = C['accent-2']; ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5 * k;
+  ctx.beginPath(); ctx.arc(0, 0, 16 * k, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = C.accent; ctx.lineWidth = 6 * k;
+  for (let i = 0; i < 4; i++) { const a0 = S.time * 1.5 + i * Math.PI / 2; ctx.beginPath(); ctx.arc(0, 0, 12.5 * k, a0, a0 + 0.5); ctx.stroke(); }
+  ctx.fillStyle = C.groove; ctx.strokeStyle = C.ink; ctx.lineWidth = 1.2 * k;
+  ctx.beginPath(); ctx.arc(0, 0, 8 * k, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = C.ice; ctx.lineWidth = 3 * k; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(lean * 0.3 - 4 * k, 2 * k); ctx.lineTo(-3 * k, 14 * k); ctx.moveTo(lean * 0.3 + 4 * k, 2 * k); ctx.lineTo(3 * k, 14 * k); ctx.stroke();
+  ctx.fillStyle = C.ice;
+  ctx.beginPath(); ctx.ellipse(lean * 0.3, -2 * k, 6 * k, 6.5 * k, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = C.ink;
+  ctx.beginPath(); ctx.arc(lean * 0.3, 3 * k, 4.5 * k, 0, Math.PI * 2); ctx.fill();
+}
+/* The motorbike drives itself a rope's length ahead, follows the ring loosely and swerves around obstacles. */
+const ROPE = 75;
+function motorStep(dt) {
+  const m = margin(), my = S.y + ROPE * k;
+  let target = S.x;
+  for (const o of S.objs) {
+    if (o.edge || o.got || (o.t !== 'tree' && o.t !== 'rock')) continue;
+    if (o.y < my - 10 * k || o.y > my + 70 * k) continue;
+    const dx = S.mx - o.x;
+    if (Math.abs(dx) < 34 * k) target = o.x + (dx >= 0 ? 1 : -1) * 40 * k;
+  }
+  target = clamp(target, m + 16 * k, W - m - 16 * k);
+  const want = clamp((target - S.mx) * 3, -320 * k, 320 * k);
+  S.mvx += (want - S.mvx) * Math.min(1, dt * 6);
+  S.mx += S.mvx * dt;
+}
+function drawMotor() {
+  const my = S.y + ROPE * k, mx = S.mx;
+  const a = Math.atan2(Math.max(S.vy, 60 * k), S.mvx) - Math.PI / 2;
+  ctx.strokeStyle = C.ink; ctx.lineWidth = 1.6 * k;
+  ctx.beginPath(); ctx.moveTo(S.x, S.y + 15 * k); ctx.quadraticCurveTo((S.x + mx) / 2, (S.y + my) / 2 + 6 * k, mx, my - 14 * k); ctx.stroke();
+  ctx.save(); ctx.translate(mx, my);
+  ctx.fillStyle = C.shade; ctx.beginPath(); ctx.ellipse(6 * k, 4 * k, 9 * k, 17 * k, a * 0.8, 0, Math.PI * 2); ctx.fill();
+  ctx.rotate(a);
+  ctx.fillStyle = C.ink;
+  ctx.beginPath(); ctx.roundRect(-3.5 * k, 8 * k, 7 * k, 13 * k, 3 * k); ctx.fill();
+  ctx.beginPath(); ctx.roundRect(-4 * k, -20 * k, 8 * k, 13 * k, 3 * k); ctx.fill();
+  ctx.fillStyle = C.accent;
+  ctx.beginPath(); ctx.roundRect(-6 * k, -9 * k, 12 * k, 20 * k, 5 * k); ctx.fill();
+  ctx.strokeStyle = C.ink; ctx.lineWidth = 2.4 * k; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(-10 * k, 10 * k); ctx.lineTo(10 * k, 10 * k); ctx.stroke();
+  ctx.fillStyle = C.ink;
+  ctx.beginPath(); ctx.arc(0, 1 * k, 5.5 * k, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = C.ice;
+  ctx.beginPath(); ctx.ellipse(0, 5 * k, 3.5 * k, 1.8 * k, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+  if (S.state === 'play' && rnd() < 0.5) S.parts.push({ x: mx + rr(-3, 3) * k, y: my - 20 * k, vx: rr(-40, 40) * k, vy: -rr(20, 70) * k, life: 0.5, max: 0.5, r: rr(2, 4) * k, col: C.spray });
+}
 function ramp(o) {
   const w = 52 * k, l = 30 * k, x = o.x - w / 2, y = o.y - l;
   ctx.fillStyle = C.shade;
@@ -790,13 +898,21 @@ function ramp(o) {
 }
 
 function render() {
-  ctx.fillStyle = C.snow; ctx.fillRect(0, 0, W, H);
-  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, Math.max(W, H) * 0.9);
+  ctx.fillStyle = C.snow; ctx.fillRect(0, 0, CW, CH);
+  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, Math.max(CW, CH) * 0.9);
   g.addColorStop(0, C.sun); g.addColorStop(1, C.snow);
-  ctx.globalAlpha = 0.7; ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1;
+  ctx.globalAlpha = 0.7; ctx.fillStyle = g; ctx.fillRect(0, 0, CW, CH); ctx.globalAlpha = 1;
+  if (OX > 0) {
+    /* mountainsides beyond the track edges */
+    for (const [x0, x1] of [[0, OX], [OX + W, CW]]) {
+      const gs = ctx.createLinearGradient(x0 < OX ? OX : OX + W, 0, x0 < OX ? 0 : CW, 0);
+      gs.addColorStop(0, C.shade); gs.addColorStop(1, C['pine-dark']);
+      ctx.globalAlpha = 0.55; ctx.fillStyle = gs; ctx.fillRect(x0, 0, x1 - x0, CH); ctx.globalAlpha = 1;
+    }
+  }
   const sx = (rnd() - 0.5) * S.shake, sy = (rnd() - 0.5) * S.shake;
-  ctx.save(); ctx.translate(sx, sy - camY());
-  const vis = S.objs.filter(o => !o.got && o.y > camY() - 60 * k && o.y < camY() + H + 80 * k).sort((a, b) => a.y - b.y);
+  ctx.save(); ctx.translate(sx + OX, sy - camY());
+  const vis = S.objs.filter(o => !o.got && o.y > camY() - 60 * k && o.y < camY() + CH + 80 * k).sort((a, b) => a.y - b.y);
   vis.forEach(o => { if (DECO[o.t]) deco(o); });
   vis.forEach(o => { if (o.t === 'puddle') puddle(o); });
   vis.forEach(o => { if (o.t === 'ramp') ramp(o); });
@@ -808,7 +924,7 @@ function render() {
       const a = tr[i - 1], b = tr[i];
       if (b.gap) continue;
       const len = Math.hypot(b.x - a.x, b.y - a.y) || 1, nx = -(b.y - a.y) / len, ny = (b.x - a.x) / len;
-      ctx.lineWidth = S.rk === 'board' ? b.w : 3 * k;
+      ctx.lineWidth = S.rk === 'board' ? b.w : S.rk === 'ring' ? 12 * k : S.rk === 'bike' ? 2.5 * k : 3 * k;
       for (const o of offs) { ctx.beginPath(); ctx.moveTo(a.x + nx * o, a.y + ny * o); ctx.lineTo(b.x + nx * o, b.y + ny * o); ctx.stroke(); }
     }
   }
@@ -820,6 +936,7 @@ function render() {
     if (o.t === 'tree') tree(o); else if (o.t === 'rock') rock(o); else flake(o);
   }
   if (!drawn) rider();
+  if (S.rk === 'ring') drawMotor();
   for (const p of S.parts) { ctx.globalAlpha = Math.max(0, p.life / p.max); ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill(); }
   ctx.globalAlpha = 1;
   ctx.font = `700 ${17 * k}px Fredoka, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.lineJoin = 'round';
@@ -833,12 +950,12 @@ function render() {
     ctx.globalAlpha = 1;
   }
   ctx.fillStyle = C.flurry;
-  for (const f of snow) { ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill(); }
+  if (!S.ST.mud) for (const f of snow) { ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill(); }
   if (S.banner) {
     const b = S.banner, t = Math.min(1, (1.5 - b.life) * 6, b.life * 3);
     ctx.globalAlpha = t; ctx.font = `700 ${34 * k}px Fredoka, system-ui, sans-serif`; ctx.textAlign = 'center';
-    ctx.strokeStyle = C.cap; ctx.lineWidth = 6 * k; ctx.strokeText(b.text, W / 2, H * 0.16 + (1 - t) * 10);
-    ctx.fillStyle = C.ink; ctx.fillText(b.text, W / 2, H * 0.16 + (1 - t) * 10);
+    ctx.strokeStyle = C.cap; ctx.lineWidth = 6 * k; ctx.strokeText(b.text, OX + W / 2, CH * RF * 0.55 + (1 - t) * 10);
+    ctx.fillStyle = C.ink; ctx.fillText(b.text, OX + W / 2, CH * RF * 0.55 + (1 - t) * 10);
     ctx.globalAlpha = 1;
   }
 }
@@ -884,7 +1001,7 @@ function start(data) {
       pickStage(ks[(ks.indexOf(stageKey) + (e.code === 'ArrowDown' ? 1 : ks.length - 1)) % ks.length]); return;
     }
     if (S.state === 'ready' && (e.code === 'ArrowLeft' || e.code === 'ArrowRight')) {
-      e.preventDefault(); const ks = Object.keys(RIDERS);
+      e.preventDefault(); const ks = RIDE_SETS[stageKey];
       pickRider(ks[(ks.indexOf(riderKey) + (e.code === 'ArrowRight' ? 1 : ks.length - 1)) % ks.length]); return;
     }
     if (S.state === 'play' && (e.code === 'ArrowLeft' || e.code === 'ArrowRight')) {
