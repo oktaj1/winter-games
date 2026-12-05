@@ -73,7 +73,17 @@ main{max-width:1000px;margin:-48px auto 0;padding:0 max(5vw,16px,env(safe-area-i
   const standalone = window.navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
   document.getElementById('install').hidden = standalone || !ios;
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(err => console.warn('Offline mode unavailable:', err));
+  if ('serviceWorker' in navigator) {
+    /* When a new version finishes downloading, reload once so the update shows right away. */
+    const hadOld = !!navigator.serviceWorker.controller;
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadOld || reloaded) return;
+      reloaded = true;
+      location.reload();
+    });
+    navigator.serviceWorker.register('sw.js').then(reg => reg.update()).catch(err => console.warn('Offline mode unavailable:', err));
+  }
 }
 </script>
 </body>

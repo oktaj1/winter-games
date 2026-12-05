@@ -21,7 +21,7 @@
    COLOUR fresh white snow, cool blue sun shadows, pine green, scarlet jacket, yellow board, ice blue flakes
    TYPE Fredoka for title, score and text
    LAYOUT canvas fills the screen; score top left, flakes top right; one card in the middle at rest */
-:root{--snow:#fbfdff;--groove:#d4e4f1;--shade:#b9d2e8;--spray:#a9c7e0;--pine:#2e8a5f;--pine-dark:#1a5e40;--pine-light:#4fb07f;--trunk:#7a4a2b;--rock:#7f91a3;--ink:#0e2236;--muted:#46607a;--accent:#ff4b3e;--accent-2:#ffc21a;--ice:#1597e5;--card:#ffffff;--edge:#d3e2ee;--cap:#ffffff;--sun:#fff1c2;--flurry:#c3d9ec;--radius:20px;color-scheme:light}
+:root{--snow:#fbfdff;--groove:#d4e4f1;--shade:#b9d2e8;--spray:#a9c7e0;--pine:#2e8a5f;--pine-dark:#1a5e40;--pine-light:#4fb07f;--trunk:#7a4a2b;--rock:#7f91a3;--ink:#0e2236;--muted:#46607a;--accent:#ff4b3e;--accent-2:#ffc21a;--ice:#1597e5;--card:#ffffff;--edge:#d3e2ee;--cap:#ffffff;--sun:#fff1c2;--flurry:#c3d9ec;--ice-soft:#e8f4fd;--radius:20px;color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
@@ -48,9 +48,19 @@ h1{margin:0 0 6px;font-size:44px;line-height:1.05;letter-spacing:-.02em;font-wei
 .tag{display:inline-block;background:var(--accent-2);color:#2a1a00;font-weight:600;font-size:13px;border-radius:999px;padding:3px 10px;margin-bottom:6px}
 .hint{margin-top:12px;font-size:13px;color:var(--muted)}
 .by{display:inline-block;margin:0 0 10px;background:var(--ink);color:#fff;font-weight:700;font-size:14px;letter-spacing:.02em;border-radius:999px;padding:3px 12px}
+.overlay .card{pointer-events:auto}
+.riders{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 16px}
+.rider{appearance:none;font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--edge);border-radius:14px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;min-height:44px;transition:border-color 150ms ease,background-color 150ms ease}
+.rider svg{width:44px;height:44px}
+.rider b{font-size:15px;font-weight:600}
+.rider small{font-size:13px;color:var(--muted);line-height:1.2}
+.rider[aria-pressed="true"]{border-color:var(--ice);background:var(--ice-soft)}
+.rider:focus-visible,.cta:focus-visible,.link:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
+button.cta{border:0;font-family:inherit;cursor:pointer}
+.link{appearance:none;border:0;background:none;font:inherit;font-size:15px;font-weight:600;color:var(--ice);cursor:pointer;padding:10px 8px 0;min-height:44px}
 .finger{width:18px;height:18px;border-radius:50%;border:2px solid #fff;position:relative}
 .finger::after{content:"";position:absolute;inset:3px;border-radius:50%;background:#fff}
-@media (prefers-reduced-motion:reduce){.overlay,.card,.chip{transition:none}}
+@media (prefers-reduced-motion:reduce){.overlay,.card,.chip,.rider{transition:none}}
 </style>
 
 <div id="stage" role="application" aria-label="Powder Run. Tap or press Space to switch direction.">
@@ -63,8 +73,13 @@ h1{margin:0 0 6px;font-size:44px;line-height:1.05;letter-spacing:-.02em;font-wei
     <div class="card">
       <h1>Powder Run</h1>
       <div class="by">by DAU</div>
-      <p class="sub">Tap to slide the other way. Skim past pines for bonus points and chain snowflakes for combos.</p>
-      <span class="cta"><span class="finger" aria-hidden="true"></span>Tap to start</span>
+      <p class="sub">Pick your ride. Tap to turn. Hit a ramp to jump, then tap in the air to spin.</p>
+      <div class="riders" role="group" aria-label="Choose your ride">
+        <button type="button" class="rider" data-rider="board" aria-pressed="true"><svg viewBox="0 0 44 44" aria-hidden="true"><rect x="17" y="3" width="10" height="38" rx="5" fill="var(--accent-2)" stroke="var(--ink)" stroke-width="1.5"/><path d="M8 20l28 4" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/><ellipse cx="22" cy="22" rx="7" ry="9" fill="var(--accent)"/><circle cx="23" cy="22" r="4.5" fill="var(--ink)"/></svg><b>Snowboard</b><small>Drifty</small></button>
+        <button type="button" class="rider" data-rider="ski" aria-pressed="false"><svg viewBox="0 0 44 44" aria-hidden="true"><rect x="14" y="3" width="4" height="38" rx="2" fill="var(--accent-2)" stroke="var(--ink)" stroke-width="1"/><rect x="26" y="3" width="4" height="38" rx="2" fill="var(--accent-2)" stroke="var(--ink)" stroke-width="1"/><path d="M12 24L9 8M32 24l3-16" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="22" cy="22" rx="9" ry="7" fill="var(--accent)"/><circle cx="22" cy="24" r="4.5" fill="var(--ink)"/><ellipse cx="22" cy="27" rx="3.5" ry="1.6" fill="var(--accent-2)"/></svg><b>Ski</b><small>Sharp turns</small></button>
+        <button type="button" class="rider" data-rider="sled" aria-pressed="false"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M12 4v31q0 6-4 6M32 4v31q0 6 4 6" fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-linecap="round"/><rect x="13" y="6" width="18" height="30" rx="5" fill="var(--accent)"/><path d="M14 13h16M14 20h16M14 27h16" stroke="var(--trunk)" stroke-width="1.4"/><ellipse cx="22" cy="18" rx="7" ry="8" fill="var(--ice)"/><circle cx="22" cy="25" r="4.5" fill="var(--ink)"/><circle cx="22" cy="22" r="2" fill="var(--accent-2)"/></svg><b>Sled</b><small>Fast, heavy</small></button>
+      </div>
+      <button type="button" class="cta" id="startBtn"><span class="finger" aria-hidden="true"></span>Start</button>
       <div class="hint" id="bestStart">Best 0</div>
     </div>
   </div>
@@ -75,6 +90,7 @@ h1{margin:0 0 6px;font-size:44px;line-height:1.05;letter-spacing:-.02em;font-wei
       <div class="big" id="finalScore">0</div>
       <div class="row"><span>Distance <b id="finalDist">0 m</b></span><span>Flakes <b id="finalFlakes">0</b></span><span>Best <b id="finalBest">0</b></span></div>
       <span class="cta"><span class="finger" aria-hidden="true"></span>Tap to ride again</span>
+      <div><button type="button" class="link" id="changeRide">Change ride</button></div>
     </div>
   </div>
 </div>
@@ -98,7 +114,17 @@ const cs = getComputedStyle(document.documentElement);
 
 let best = 0;
 try { best = parseInt(localStorage.getItem('powder-best') || '0', 10) || 0; } catch (e) { best = 0; }
+const RIDERS = { board: { turn: 4.5, speed: 1 }, ski: { turn: 7.5, speed: 0.95 }, sled: { turn: 3.2, speed: 1.12 } };
+let riderKey = 'board';
+try { const v = localStorage.getItem('powder-rider'); if (v && RIDERS[v]) riderKey = v; } catch (e) { riderKey = 'board'; }
 const S = { state: 'ready', time: 0, overAt: 0 };
+function pickRider(key) {
+  if (!RIDERS[key]) return;
+  riderKey = key;
+  document.querySelectorAll('[data-rider]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.rider === key)));
+  if (S.state === 'ready') { S.R = RIDERS[key]; S.rk = key; S.trail = []; }
+  try { localStorage.setItem('powder-rider', key); } catch (e) { /* storage blocked */ }
+}
 const snow = [], lines = [];
 
 function resize() {
@@ -115,7 +141,7 @@ const diff = () => Math.min(1, S.y / (10 * k) / 2500);
 function reset() {
   k = clamp(W / 400, 0.85, 1.35);
   seed = (Date.now() % 100000) + 1;
-  Object.assign(S, { x: W / 2, y: 0, vx: 0, vy: 0, dir: 1, drift: 0, objs: [], genY: H * 0.72, deco: -H, trail: [], parts: [], pops: [], flakes: 0, bonus: 0, dist: 0, score: 0, combo: 0, lastFlake: -9, nextMile: 250, banner: null, shake: 0, crashT: 0, spin: 0 });
+  Object.assign(S, { x: W / 2, y: 0, vx: 0, vy: 0, dir: 1, drift: 0, objs: [], genY: H * 0.72, deco: -H, trail: [], parts: [], pops: [], flakes: 0, bonus: 0, dist: 0, score: 0, combo: 0, lastFlake: -9, nextMile: 250, banner: null, shake: 0, crashT: 0, spin: 0, R: RIDERS[riderKey], rk: riderKey, air: 0, airDur: 1, trickA: 0, trickT: 0, clearTo: 0, gapNext: false });
   for (let i = -6; i < 12; i++) addEdgeTrees(i * 70 * k);
   spawn();
   snow.length = 0; lines.length = 0;
@@ -154,10 +180,19 @@ function spawn() {
         if (px > m + 14 * k && px < W - m - 14 * k) S.objs.push({ t: 'flake', x: px, y: y + j * 26 * k, ph: rnd() * 6 });
       }
     }
+    if (y > H * 1.5 && y > S.clearTo && rnd() < 0.13) {
+      const rx = rr(m + 50 * k, W - m - 50 * k);
+      if (clearOf(rx, y, 70 * k)) {
+        S.objs.push({ t: 'ramp', x: rx, y });
+        for (let j = 1; j <= 3; j++) S.objs.push({ t: 'flake', x: rx, y: y + (30 + j * 40) * k, ph: rnd() * 6 });
+        S.clearTo = y + 190 * k;
+        continue;
+      }
+    }
     const n = rnd() < 0.3 + d * 0.4 ? 2 : 1;
     for (let j = 0; j < n; j++) {
       const x = rr(m + 12 * k, W - m - 12 * k), yy = y + rr(-20, 20) * k;
-      if (!clearOf(x, yy, 44 * k)) continue;
+      if (yy < S.clearTo || !clearOf(x, yy, 44 * k)) continue;
       S.objs.push(rnd() < 0.15 ? { t: 'rock', x, y: yy, s: rr(0.8, 1.2) } : { t: 'tree', x, y: yy, s: rr(0.85, 1.3) });
     }
   }
@@ -184,9 +219,12 @@ function puff(x, y, n, spread, col, bvx = 0, bvy = 0) {
 }
 function pop(x, y, text, col) { S.pops.push({ x, y, text, col, life: 0.9 }); }
 
-function begin() { S.state = 'play'; S.vy = 140 * k; $('hud').hidden = false; tone(520, 0.12, 'sine', 0.05, true); }
+function begin() { S.R = RIDERS[riderKey]; S.rk = riderKey; S.state = 'play'; S.vy = 140 * k; $('hud').hidden = false; tone(520, 0.12, 'sine', 0.05, true); }
 function act() {
   if (S.state === 'ready') { show('start', false); begin(); }
+  else if (S.state === 'play' && S.air > 0) {
+    if (S.trickT - S.trickA < 1.2 && S.trickT < Math.PI * 6 - 0.1) { S.trickT += Math.PI * 2; tone(500 + S.trickT * 40, 0.1, 'triangle', 0.04, true); }
+  }
   else if (S.state === 'play') { S.dir *= -1; tone(260, 0.08, 'triangle', 0.03, false); }
   else if (S.state === 'over' && performance.now() - S.overAt > 450) { show('over', false); reset(); begin(); }
 }
@@ -196,7 +234,7 @@ function show(which, on) {
   else { el.classList.add('off'); setTimeout(() => { if (el.classList.contains('off')) el.hidden = true; }, 220); }
 }
 function crash() {
-  S.state = 'crash'; S.crashT = 0; S.shake = reduce ? 0 : 14;
+  S.state = 'crash'; S.crashT = 0; S.air = 0; S.shake = reduce ? 0 : 14;
   puff(S.x, S.y, 30, 240, C.spray); puff(S.x, S.y, 8, 140, C.accent);
   tone(220, 0.35, 'sawtooth', 0.06, false); buzz(120);
 }
@@ -210,34 +248,55 @@ function gameOver() {
   $('hud').hidden = true; show('over', true);
 }
 
+function launch() {
+  S.airDur = clamp(0.55 + S.vy / k / 800, 0.75, 1.15); S.air = S.airDur; S.trickA = 0; S.trickT = 0; S.vx *= 0.3;
+  puff(S.x, S.y, 10, 120, C.spray); tone(420, 0.25, 'triangle', 0.05, true);
+}
+function land() {
+  const rem = S.trickT - S.trickA;
+  S.air = 0; S.gapNext = true;
+  if (rem > 0.7) { pop(S.x, S.y - 10 * k, 'Bad landing', C.accent); crash(); return; }
+  const spins = Math.round(S.trickT / (Math.PI * 2)), pts = 25 + spins * 50;
+  S.bonus += pts; S.trickA = 0; S.trickT = 0;
+  pop(S.x, S.y, (spins ? spins * 360 + '  +' : 'Big air  +') + pts, C.ink);
+  puff(S.x, S.y, 14, 160, C.spray); tone(160, 0.15, 'triangle', 0.05, false); buzz(20);
+}
+
 function play(dt) {
-  const vyT = (260 + 260 * diff()) * k;
+  const vyT = (260 + 260 * diff()) * k * S.R.speed;
   S.vy += (vyT - S.vy) * Math.min(1, dt * 1.5);
   const tx = S.dir * S.vy * 0.85;
-  S.vx += (tx - S.vx) * Math.min(1, dt * 4.5);
+  if (!S.air) S.vx += (tx - S.vx) * Math.min(1, dt * S.R.turn);
   S.drift = clamp((tx - S.vx) / Math.max(S.vy, 1), -0.9, 0.9);
   const slide = Math.abs(S.drift);
   S.x += S.vx * dt; S.y += S.vy * dt;
-  if (slide > 0.12 && rnd() < slide * 1.8) {
+  if (S.air > 0) {
+    S.trickA = Math.min(S.trickT, S.trickA + dt * Math.PI * 2 / 0.42);
+    S.air -= dt;
+    if (S.air <= 0) { land(); if (S.state !== 'play') return; }
+  }
+  if (!S.air && slide > 0.12 && rnd() < slide * 1.8) {
     const side = -Math.sign(S.drift);
     for (let i = 0; i < 3; i++) S.parts.push({ x: S.x + side * 8 * k, y: S.y + rr(-6, 6) * k, vx: side * rr(60, 200) * k * slide, vy: rr(-30, 50) * k, life: rr(0.35, 0.7), max: 0.7, r: rr(2, 4.5) * k, col: rnd() < 0.5 ? C.spray : C.groove });
   }
   const last = S.trail[S.trail.length - 1];
-  if (!last || Math.hypot(last.x - S.x, last.y - S.y) > 4 * k) { S.trail.push({ x: S.x, y: S.y, w: (5 + slide * 16) * k }); if (S.trail.length > 200) S.trail.shift(); }
+  if (!S.air && (!last || Math.hypot(last.x - S.x, last.y - S.y) > 4 * k)) { S.trail.push({ x: S.x, y: S.y, w: (5 + slide * 16) * k, gap: S.gapNext }); S.gapNext = false; if (S.trail.length > 200) S.trail.shift(); }
   const m = margin();
   if (S.x < m || S.x > W - m) { S.x = clamp(S.x, m, W - m); S.vx *= -0.25; crash(); return; }
   for (const o of S.objs) {
     if (o.edge || o.got || DECO[o.t] || Math.abs(o.y - S.y) > 50 * k) continue;
+    if (o.t === 'ramp') { if (!S.air && Math.abs(S.x - o.x) < 27 * k && S.y > o.y - 30 * k && S.y < o.y + 2 * k) launch(); continue; }
     const d = Math.hypot(o.x - S.x, (o.y - 4 * k) - S.y);
     if (o.t === 'flake') {
-      if (d < 24 * k) {
+      if (d < (S.air > 0 ? 34 : 24) * k) {
         o.got = true; S.flakes++;
         S.combo = S.time - S.lastFlake < 1.6 ? Math.min(5, S.combo + 1) : 1; S.lastFlake = S.time;
         S.bonus += 10 * S.combo;
         pop(o.x, o.y, '+' + 10 * S.combo + (S.combo > 1 ? '  x' + S.combo : ''), C.ice);
         puff(o.x, o.y, 10, 120, C.ice); tone(700 + S.combo * 120, 0.12, 'sine', 0.05, true); buzz(10);
       }
-    } else if (d < (o.t === 'rock' ? 10 : 9) * k * o.s + 6 * k) { crash(); return; }
+    } else if (S.air > 0) { continue; }
+    else if (d < (o.t === 'rock' ? 10 : 9) * k * o.s + 6 * k) { crash(); return; }
     else if (!o.passed && o.y < S.y - 2 * k) {
       o.passed = true;
       if (Math.abs(o.x - S.x) < 36 * k * o.s) { S.bonus += 5; pop(o.x, o.y - 30 * k, 'Close +5', C.accent); tone(1200, 0.06, 'square', 0.02, true); }
@@ -328,7 +387,7 @@ function deco(o) {
   ctx.beginPath(); ctx.moveTo(o.x - r, o.y); ctx.lineTo(o.x + r, o.y); ctx.moveTo(o.x, o.y - r); ctx.lineTo(o.x, o.y + r); ctx.stroke();
 }
 function shadow(o) {
-  if (o.t === 'flake' || DECO[o.t]) return;
+  if (o.t === 'flake' || o.t === 'ramp' || DECO[o.t]) return;
   const s = o.s * k;
   ctx.fillStyle = C.shade;
   ctx.beginPath(); ctx.ellipse(o.x + 12 * s, o.y + 2 * s, (o.t === 'rock' ? 17 : 20) * s, 6 * s, 0.3, 0, Math.PI * 2); ctx.fill();
@@ -336,16 +395,23 @@ function shadow(o) {
 function rider() {
   const moving = S.vy || S.vx;
   const a = moving ? Math.atan2(S.vy, S.vx) - Math.PI / 2 : 0;
-  ctx.save(); ctx.translate(S.x, S.y);
-  ctx.fillStyle = C.shade;
-  ctx.beginPath(); ctx.ellipse(7 * k, 4 * k, 9 * k, 18 * k, a * 0.8, 0, Math.PI * 2); ctx.fill();
   const crashed = S.state === 'crash' || S.state === 'over';
-  ctx.rotate(crashed ? a + S.spin : a - S.drift * 1.2);
+  const h = S.air > 0 ? Math.sin(Math.PI * (1 - S.air / S.airDur)) : 0;
+  ctx.save(); ctx.translate(S.x, S.y);
+  ctx.globalAlpha = 1 - h * 0.5; ctx.fillStyle = C.shade;
+  ctx.beginPath(); ctx.ellipse((7 + h * 22) * k, (4 + h * 16) * k, 10 * k, 18 * k, a * 0.8, 0, Math.PI * 2); ctx.fill();
+  ctx.globalAlpha = 1;
+  const sc = 1 + h * 0.45; ctx.scale(sc, sc);
+  ctx.rotate(crashed ? a + S.spin : a - S.drift * (S.rk === 'ski' ? 0.7 : 1.2) + S.trickA);
+  const lean = crashed ? 0 : S.drift * 6 * k;
+  if (S.rk === 'ski') drawSkier(lean); else if (S.rk === 'sled') drawSled(lean); else drawBoarder(lean);
+  ctx.restore();
+}
+function drawBoarder(lean) {
   ctx.fillStyle = C['accent-2']; ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5 * k;
   ctx.beginPath(); ctx.roundRect(-5.5 * k, -19 * k, 11 * k, 38 * k, 5.5 * k); ctx.fill(); ctx.stroke();
   ctx.fillStyle = C.ink;
   ctx.fillRect(-4 * k, -9 * k, 8 * k, 3 * k); ctx.fillRect(-4 * k, 6 * k, 8 * k, 3 * k);
-  const lean = crashed ? 0 : S.drift * 6 * k;
   ctx.strokeStyle = C.accent; ctx.lineWidth = 3.5 * k; ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(lean, -2 * k); ctx.lineTo(lean - 14 * k, -6 * k + lean * 0.4); ctx.moveTo(lean, 2 * k); ctx.lineTo(lean + 14 * k, 6 * k - lean * 0.4); ctx.stroke();
   ctx.fillStyle = C.accent;
@@ -354,7 +420,50 @@ function rider() {
   ctx.beginPath(); ctx.arc(lean + 1 * k, 0, 5.5 * k, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = C['accent-2'];
   ctx.beginPath(); ctx.ellipse(lean + 4.5 * k, 0, 2 * k, 4 * k, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.restore();
+}
+function drawSkier(lean) {
+  ctx.fillStyle = C['accent-2']; ctx.strokeStyle = C.ink; ctx.lineWidth = 1.2 * k;
+  for (const sx of [-5, 5]) { ctx.beginPath(); ctx.roundRect((sx - 2) * k, -20 * k, 4 * k, 40 * k, 2 * k); ctx.fill(); ctx.stroke(); }
+  ctx.lineWidth = 1.6 * k; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(lean - 10 * k, 2 * k); ctx.lineTo(-13 * k, -16 * k); ctx.moveTo(lean + 10 * k, 2 * k); ctx.lineTo(13 * k, -16 * k); ctx.stroke();
+  ctx.fillStyle = C.accent;
+  ctx.beginPath(); ctx.ellipse(lean, 0, 10 * k, 8 * k, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = C.ink;
+  ctx.beginPath(); ctx.arc(lean, 2 * k, 5.5 * k, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = C['accent-2'];
+  ctx.beginPath(); ctx.ellipse(lean, 5.5 * k, 4 * k, 2 * k, 0, 0, Math.PI * 2); ctx.fill();
+}
+function drawSled(lean) {
+  ctx.strokeStyle = C.ink; ctx.lineWidth = 2 * k; ctx.lineCap = 'round';
+  for (const sx of [-10, 10]) { ctx.beginPath(); ctx.moveTo(sx * k, -18 * k); ctx.lineTo(sx * k, 14 * k); ctx.quadraticCurveTo(sx * k, 22 * k, sx * 0.6 * k, 22 * k); ctx.stroke(); }
+  ctx.fillStyle = C.accent;
+  ctx.beginPath(); ctx.roundRect(-9 * k, -16 * k, 18 * k, 32 * k, 5 * k); ctx.fill();
+  ctx.strokeStyle = C.trunk; ctx.lineWidth = 1.5 * k;
+  ctx.beginPath(); for (const yy of [-9, -2, 5]) { ctx.moveTo(-8 * k, yy * k); ctx.lineTo(8 * k, yy * k); } ctx.stroke();
+  ctx.fillStyle = C.ice;
+  ctx.beginPath(); ctx.ellipse(lean * 0.5, -3 * k, 8 * k, 9 * k, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = C.ink;
+  ctx.beginPath(); ctx.arc(lean * 0.5, 4 * k, 5.5 * k, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = C['accent-2'];
+  ctx.beginPath(); ctx.arc(lean * 0.5, 1 * k, 2.4 * k, 0, Math.PI * 2); ctx.fill();
+}
+function ramp(o) {
+  const w = 52 * k, l = 30 * k, x = o.x - w / 2, y = o.y - l;
+  ctx.fillStyle = C.shade;
+  ctx.beginPath(); ctx.moveTo(x, o.y); ctx.lineTo(x + w, o.y); ctx.lineTo(x + w + 14 * k, o.y + 14 * k); ctx.lineTo(x + 14 * k, o.y + 14 * k); ctx.fill();
+  const g = ctx.createLinearGradient(0, y, 0, o.y); g.addColorStop(0, C.snow); g.addColorStop(1, C.groove);
+  ctx.fillStyle = g; ctx.strokeStyle = C.spray; ctx.lineWidth = 1.5 * k;
+  ctx.beginPath(); ctx.moveTo(x + 6 * k, y); ctx.lineTo(x + w - 6 * k, y); ctx.lineTo(x + w, o.y); ctx.lineTo(x, o.y); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = C.spray; ctx.lineWidth = 2 * k; ctx.lineCap = 'round';
+  ctx.beginPath(); for (const cx of [-10, 10]) { ctx.moveTo(o.x + (cx - 6) * k, o.y - 20 * k); ctx.lineTo(o.x + cx * k, o.y - 12 * k); ctx.lineTo(o.x + (cx + 6) * k, o.y - 20 * k); } ctx.stroke();
+  ctx.strokeStyle = C.ice; ctx.lineWidth = 3 * k;
+  ctx.beginPath(); ctx.moveTo(x, o.y); ctx.lineTo(x + w, o.y); ctx.stroke();
+  for (const fx of [x - 4 * k, x + w + 4 * k]) {
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5 * k;
+    ctx.beginPath(); ctx.moveTo(fx, o.y); ctx.lineTo(fx, o.y - 22 * k); ctx.stroke();
+    ctx.fillStyle = C.accent;
+    ctx.beginPath(); ctx.moveTo(fx, o.y - 22 * k); ctx.lineTo(fx + 10 * k, o.y - 18 * k); ctx.lineTo(fx, o.y - 14 * k); ctx.fill();
+  }
 }
 
 function render() {
@@ -366,17 +475,24 @@ function render() {
   ctx.save(); ctx.translate(sx, sy - camY());
   const vis = S.objs.filter(o => !o.got && o.y > camY() - 60 * k && o.y < camY() + H + 80 * k).sort((a, b) => a.y - b.y);
   vis.forEach(o => { if (DECO[o.t]) deco(o); });
+  vis.forEach(o => { if (o.t === 'ramp') ramp(o); });
   const tr = S.trail;
   if (tr.length > 1) {
     ctx.strokeStyle = C.groove; ctx.lineCap = 'round';
-    for (let i = 1; i < tr.length; i++) { ctx.lineWidth = tr[i].w; ctx.beginPath(); ctx.moveTo(tr[i - 1].x, tr[i - 1].y); ctx.lineTo(tr[i].x, tr[i].y); ctx.stroke(); }
-    if (S.state === 'play') { ctx.beginPath(); ctx.moveTo(tr[tr.length - 1].x, tr[tr.length - 1].y); ctx.lineTo(S.x, S.y); ctx.stroke(); }
+    const offs = S.rk === 'ski' ? [-5 * k, 5 * k] : S.rk === 'sled' ? [-10 * k, 10 * k] : [0];
+    for (let i = 1; i < tr.length; i++) {
+      const a = tr[i - 1], b = tr[i];
+      if (b.gap) continue;
+      const len = Math.hypot(b.x - a.x, b.y - a.y) || 1, nx = -(b.y - a.y) / len, ny = (b.x - a.x) / len;
+      ctx.lineWidth = S.rk === 'board' ? b.w : 3 * k;
+      for (const o of offs) { ctx.beginPath(); ctx.moveTo(a.x + nx * o, a.y + ny * o); ctx.lineTo(b.x + nx * o, b.y + ny * o); ctx.stroke(); }
+    }
   }
   vis.forEach(shadow);
   let drawn = false;
   for (const o of vis) {
-    if (DECO[o.t]) continue;
-    if (!drawn && o.y > S.y) { rider(); drawn = true; }
+    if (DECO[o.t] || o.t === 'ramp') continue;
+    if (!drawn && !S.air && o.y > S.y) { rider(); drawn = true; }
     if (o.t === 'tree') tree(o); else if (o.t === 'rock') rock(o); else flake(o);
   }
   if (!drawn) rider();
@@ -415,8 +531,24 @@ function start(data) {
   $('bestStart').textContent = 'Best ' + best;
   resize();
   window.addEventListener('resize', resize);
-  $('stage').addEventListener('pointerdown', e => { e.preventDefault(); act(); });
-  window.addEventListener('keydown', e => { if (e.code === 'Space' || e.code === 'Enter' || e.code.startsWith('Arrow')) { e.preventDefault(); act(); } });
+  $('stage').addEventListener('pointerdown', e => {
+    if (e.target.closest('#startView .card') || e.target.closest('#changeRide')) return;
+    e.preventDefault(); act();
+  });
+  document.querySelectorAll('[data-rider]').forEach(b => b.addEventListener('click', () => pickRider(b.dataset.rider)));
+  $('startBtn').addEventListener('click', () => { if (S.state === 'ready') act(); });
+  $('changeRide').addEventListener('click', () => {
+    if (S.state !== 'over') return;
+    show('over', false); S.state = 'ready'; reset(); show('start', true);
+  });
+  pickRider(riderKey);
+  window.addEventListener('keydown', e => {
+    if ((e.code === 'Space' || e.code === 'Enter') && e.target.closest && e.target.closest('button')) return;
+    if (S.state === 'ready' && (e.code === 'ArrowLeft' || e.code === 'ArrowRight')) {
+      e.preventDefault(); const ks = Object.keys(RIDERS);
+      pickRider(ks[(ks.indexOf(riderKey) + (e.code === 'ArrowRight' ? 1 : ks.length - 1)) % ks.length]); return;
+    }
+    if (e.code === 'Space' || e.code === 'Enter' || e.code.startsWith('Arrow')) { e.preventDefault(); act(); } });
   document.addEventListener('visibilitychange', () => { paused = document.hidden; lastT = performance.now(); });
   requestAnimationFrame(t => { lastT = t; frame(t); });
 }
