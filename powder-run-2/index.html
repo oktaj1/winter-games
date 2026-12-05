@@ -202,7 +202,7 @@ function readColors() { ['snow','groove','shade','spray','pine','pine-dark','pin
 readColors();
 
 /* Stages: speed multiplies top speed, grip multiplies how fast you can change direction. */
-const STAGES = { snow: { name: 'Snow', speed: 1, grip: 1 }, ice: { name: 'Ice', speed: 1.3, grip: 0.62, cracks: true }, mud: { name: 'Mud', speed: 0.78, grip: 0.75, mud: true, steep: true, puddles: true } };
+const STAGES = { snow: { name: 'Snow', speed: 1, grip: 1 }, ice: { name: 'Ice', speed: 1.3, grip: 0.62, cracks: true }, mud: { name: 'Mud', speed: 0.78, grip: 0.75, mud: true, steep: false, puddles: true } };
 let stageKey = 'snow';
 try { const v = localStorage.getItem('powder2-stage'); if (v && STAGES[v]) stageKey = v; } catch (e) { stageKey = 'snow'; }
 const bestKey = () => stageKey === 'snow' ? 'powder2-best' : 'powder2-best-' + stageKey;
