@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="icon" type="image/png" href="../icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Winter Games">
+<meta name="theme-color" content="#3f97e6">
+<title>Powder Run 3D</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a bright, fast first-person ski run
+   IDEA your own eyes on a sunny powder slope, ski tips below, pines rushing past
+   PICTURE the 3D slope itself: tree-lined run, mountains ahead, snowflakes to grab, your skis
+   COLOUR sky blue, fresh snow, pine green, scarlet and yellow skis, ice blue flakes
+   TYPE Fredoka for title, score and text
+   LAYOUT 3D view fills the screen; score left, flakes right; one card in the middle at rest */
+:root{--sky-top:#3f97e6;--sky-low:#d3ebfb;--snow:#f6fafe;--groove:#dfeaf5;--pine:#2e8a5f;--pine-dark:#1f6b49;--trunk:#7a4a2b;--rock:#7f91a3;--mountain:#a9c0d9;--accent:#ff4b3e;--accent-2:#ffc21a;--ice:#1597e5;--ink:#0e2236;--muted:#46607a;--card:#ffffff;--edge:#d3e2ee;--frost:#ffffff;--radius:20px;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:var(--sky-low);color:var(--ink);font:16px/1.4 Fredoka,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#stage{position:fixed;inset:0;touch-action:none;cursor:pointer}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hud{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;padding:calc(env(safe-area-inset-top,0px) + 14px) max(5vw,16px,env(safe-area-inset-right,0px)) 0 max(5vw,16px,env(safe-area-inset-left,0px));pointer-events:none;color:#fff;text-shadow:0 1px 2px rgba(14,34,54,.45)}
+.stat{display:flex;flex-direction:column;gap:2px}
+.stat.r{align-items:flex-end}
+.lbl{font-size:13px;font-weight:600;opacity:.92}
+.val{font-size:clamp(28px,8vw,40px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.val.sm{font-size:24px;display:flex;align-items:center;gap:6px}
+.speed{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;opacity:.92;margin-top:4px}
+.chip{background:var(--ice);color:#fff;font-size:13px;font-weight:700;border-radius:999px;padding:2px 8px;text-shadow:none}
+.frost{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,rgba(255,255,255,0) 30%,var(--frost) 85%);transition:opacity 600ms ease}
+.frost.on{opacity:1;transition:none}
+.banner{position:absolute;left:0;right:0;top:20%;text-align:center;font-size:44px;font-weight:700;letter-spacing:-.02em;color:#fff;text-shadow:0 2px 4px rgba(14,34,54,.45);pointer-events:none;opacity:0;transform:translateY(8px);transition:opacity 250ms ease,transform 250ms ease}
+.banner.on{opacity:1;transform:none}
+#pops{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.pop{position:absolute;transform:translate(-50%,-50%);font-weight:700;font-size:22px;color:#fff;text-shadow:0 1px 3px rgba(14,34,54,.6);white-space:nowrap;transition:transform 700ms ease-out,opacity 700ms ease-in}
+.pop.close{color:var(--accent-2)}
+.overlay{position:absolute;inset:0;display:grid;place-items:center;padding:24px max(5vw,16px);pointer-events:none;transition:opacity 200ms ease}
+.overlay.off{opacity:0}
+.card{width:min(340px,100%);background:var(--card);border:1px solid var(--edge);border-radius:var(--radius);padding:24px 22px 20px;text-align:center;transition:transform 200ms ease}
+.overlay.off .card{transform:translateY(8px)}
+h1{margin:0 0 6px;font-size:44px;line-height:1.05;letter-spacing:-.02em;font-weight:700}
+.sub{margin:0 0 18px;color:var(--muted);font-size:16px}
+.big{font-size:64px;font-weight:700;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin:4px 0 8px}
+.row{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 18px;color:var(--muted);font-size:15px;margin-bottom:18px;font-variant-numeric:tabular-nums}
+.row b{color:var(--ink);font-weight:600}
+.cta{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:#fff;font-weight:600;font-size:17px;border-radius:999px;padding:12px 22px;min-height:44px}
+.tag{display:inline-block;background:var(--accent-2);color:#2a1a00;font-weight:600;font-size:13px;border-radius:999px;padding:3px 10px;margin-bottom:6px}
+.hint{margin-top:12px;font-size:13px;color:var(--muted)}
+.lbl.dark{color:var(--muted);opacity:1}
+.finger{width:18px;height:18px;border-radius:50%;border:2px solid #fff;position:relative}
+.finger::after{content:"";position:absolute;inset:3px;border-radius:50%;background:#fff}
+.err{color:var(--accent);font-size:15px;margin:12px 0 0}
+@media (prefers-reduced-motion:reduce){.overlay,.card,.banner,.pop,.frost{transition:none}}
+</style>
+
+<div id="stage" role="application" aria-label="Powder Run 3D. Tap or press Space to carve the other way.">
+  <div class="hud" id="hud" hidden>
+    <div class="stat"><span class="lbl">Score</span><span class="val" id="score">0</span><span class="speed" id="speed">0 km/h</span></div>
+    <div class="stat r"><span class="lbl">Flakes</span><span class="val sm"><span class="chip" id="combo" hidden>x2</span><span id="flakes">0</span></span></div>
+  </div>
+  <div class="frost" id="frost"></div>
+  <div id="pops"></div>
+  <div class="banner" id="banner"></div>
+  <div class="overlay" id="startView">
+    <div class="card">
+      <h1>Powder Run 3D</h1>
+      <p class="sub">Tap to carve the other way. Skim past pines for bonus points and chain snowflakes for combos.</p>
+      <span class="cta"><span class="finger" aria-hidden="true"></span>Tap to start</span>
+      <div class="hint" id="bestStart">Best 0</div>
+      <p class="err" id="err" hidden>3D could not load. Check your connection and reload the page.</p>
+    </div>
+  </div>
+  <div class="overlay off" id="overView" hidden>
+    <div class="card">
+      <span class="tag" id="newBest" hidden>New best</span>
+      <div class="lbl dark">Wiped out</div>
+      <div class="big" id="finalScore">0</div>
+      <div class="row"><span>Distance <b id="finalDist">0 m</b></span><span>Flakes <b id="finalFlakes">0</b></span><span>Best <b id="finalBest">0</b></span></div>
+      <span class="cta"><span class="finger" aria-hidden="true"></span>Tap to ride again</span>
+    </div>
+  </div>
+</div>
+
+<script src="../vendor/three.min.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+if (!window.THREE) { $('err').hidden = false; }
+else {
+const T = THREE;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const css = getComputedStyle(document.documentElement);
+const cssv = n => css.getPropertyValue('--' + n).trim();
+const col = n => new T.Color(cssv(n));
+let seed = 7;
+const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const rr = (a, b) => a + rnd() * (b - a);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+const SL = 0.25;          /* slope: ground drops 0.25 m per metre forward */
+const HALF = 13;          /* half width of the run in metres */
+const EYE = 1.55, G = 9.8;
+const groundY = z => z * SL;
+
+/* ---------- renderer, scene, camera ---------- */
+const stage = $('stage');
+const renderer = new T.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = T.PCFSoftShadowMap;
+stage.prepend(renderer.domElement);
+const scene = new T.Scene();
+scene.background = col('sky-low');
+scene.fog = new T.Fog(col('sky-low'), 40, 165);
+const camera = new T.PerspectiveCamera(72, 1, 0.05, 600);
+camera.rotation.order = 'YXZ';
+scene.add(camera);
+
+scene.add(new T.HemisphereLight(0xcfe8ff, 0xffffff, 0.75));
+const sun = new T.DirectionalLight(0xfff2da, 0.8);
+sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024);
+Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, near: 1, far: 120 });
+sun.shadow.bias = -0.0015;
+scene.add(sun, sun.target);
+
+const lam = c => new T.MeshLambertMaterial({ color: c });
+const flat = c => new T.MeshStandardMaterial({ color: c, roughness: 1, metalness: 0, flatShading: true });
+const M = { snow: lam(col('snow')), pine: flat(col('pine')), pineD: flat(col('pine-dark')), trunk: lam(col('trunk')), rock: flat(col('rock')), red: lam(col('accent')), gold: lam(col('accent-2')), ink: lam(col('ink')) };
+
+/* sky dome and far mountains follow the player */
+const far = new T.Group(); scene.add(far);
+{
+  const g = new T.SphereGeometry(450, 24, 16), p = g.attributes.position, cols = [];
+  const top = col('sky-top'), low = col('sky-low'), c = new T.Color();
+  for (let i = 0; i < p.count; i++) { const t = clamp((p.getY(i) + 60) / 260, 0, 1); c.copy(low).lerp(top, Math.pow(t, 0.7)); cols.push(c.r, c.g, c.b); }
+  g.setAttribute('color', new T.Float32BufferAttribute(cols, 3));
+  far.add(new T.Mesh(g, new T.MeshBasicMaterial({ vertexColors: true, side: T.BackSide, fog: false })));
+  const disc = new T.Mesh(new T.CircleGeometry(16, 32), new T.MeshBasicMaterial({ color: 0xfff6d8, fog: false }));
+  disc.position.set(-150, 200, -320); disc.lookAt(0, 0, 0); far.add(disc);
+  const mm = new T.MeshStandardMaterial({ color: col('mountain'), roughness: 1, flatShading: true, fog: false });
+  const cm = new T.MeshLambertMaterial({ color: 0xf4f8fc, fog: false });
+  for (let i = 0; i < 14; i++) {
+    const a = rr(-1.3, 1.3), R = rr(300, 360), h = rr(70, 130), r = h * rr(0.8, 1.1);
+    const m = new T.Mesh(new T.ConeGeometry(r, h, 6), mm); m.position.set(Math.sin(a) * R, h / 2 - 95, -Math.cos(a) * R); m.rotation.y = rnd() * 3; far.add(m);
+    const cap = new T.Mesh(new T.ConeGeometry(r * 0.36, h * 0.36, 6), cm); cap.position.set(m.position.x, m.position.y + h * 0.32 + 0.5, m.position.z); cap.rotation.y = m.rotation.y; far.add(cap);
+  }
+}
+
+/* ground: a long sloped strip that follows the player; its texture scrolls so the snow stays put */
+const LEN = 420, WID = 160, TILE = 8;
+const gtex = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const x = c.getContext('2d');
+  x.fillStyle = cssv('snow'); x.fillRect(0, 0, 256, 256);
+  x.fillStyle = cssv('groove');
+  for (let i = 0; i < 26; i++) { x.globalAlpha = rr(0.35, 0.8); x.beginPath(); x.ellipse(rr(0, 256), rr(0, 256), rr(14, 40), rr(4, 9), rr(-0.3, 0.3), 0, Math.PI * 2); x.fill(); }
+  x.globalAlpha = 1; x.fillStyle = '#ffffff';
+  for (let i = 0; i < 60; i++) x.fillRect(rr(0, 256), rr(0, 256), 2, 2);
+  const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(WID / TILE, LEN / TILE);
+  t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  return t;
+})();
+const ground = (() => {
+  const g = new T.PlaneGeometry(WID, LEN, 1, 40); g.rotateX(-Math.PI / 2);
+  const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) p.setY(i, p.getZ(i) * SL);
+  g.translate(0, -60 * SL, -60); g.computeVertexNormals();
+  const m = new T.Mesh(g, new T.MeshLambertMaterial({ map: gtex })); m.receiveShadow = true; scene.add(m);
+  return m;
+})();
+
+/* ---------- world objects ---------- */
+const coneG = new T.ConeGeometry(1, 1, 7), trunkG = new T.CylinderGeometry(0.18, 0.22, 1, 6), rockG = new T.IcosahedronGeometry(1, 0);
+function makeTree(x, z, s, shadow) {
+  const g = new T.Group();
+  const tr = new T.Mesh(trunkG, M.trunk); tr.scale.set(s, s * 1.2, s); tr.position.y = 0.6 * s; g.add(tr);
+  for (let i = 0; i < 2; i++) {
+    const c = new T.Mesh(coneG, i ? M.pineD : M.pine), w = (1.9 - i * 0.6) * s, h = (2.6 - i * 0.4) * s;
+    c.scale.set(w, h, w); c.position.y = (1.8 + i * 1.5) * s; c.castShadow = shadow; g.add(c);
+  }
+  const cap = new T.Mesh(coneG, M.snow); cap.scale.set(0.6 * s, 0.8 * s, 0.6 * s); cap.position.y = 4.4 * s; g.add(cap);
+  g.position.set(x, groundY(z), z); g.rotation.y = rnd() * 6; scene.add(g);
+  return g;
+}
+function makeRock(x, z, s) {
+  const g = new T.Group();
+  const r = new T.Mesh(rockG, M.rock); r.scale.set(0.9 * s, 0.6 * s, 0.8 * s); r.position.y = 0.3 * s; r.castShadow = true; g.add(r);
+  const c = new T.Mesh(rockG, M.snow); c.scale.set(0.6 * s, 0.25 * s, 0.55 * s); c.position.y = 0.7 * s; g.add(c);
+  g.position.set(x, groundY(z), z); g.rotation.y = rnd() * 6; scene.add(g);
+  return g;
+}
+const glowTex = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  x.fillStyle = gr; x.fillRect(0, 0, 64, 64);
+  return new T.CanvasTexture(c);
+})();
+const flakeMat = new T.MeshBasicMaterial({ color: col('ice') });
+const armG = new T.BoxGeometry(0.9, 0.08, 0.05), tipG = new T.BoxGeometry(0.22, 0.06, 0.05);
+const glowMat = new T.SpriteMaterial({ map: glowTex, color: col('ice'), transparent: true, opacity: 0.45, depthWrite: false });
+function makeFlake(x, z) {
+  const g = new T.Group(), spin = new T.Group();
+  for (let i = 0; i < 3; i++) {
+    const arm = new T.Group(); arm.rotation.z = i * Math.PI / 3;
+    arm.add(new T.Mesh(armG, flakeMat));
+    for (const sx of [-0.3, 0.3]) for (const r of [0.7, -0.7]) { const t = new T.Mesh(tipG, flakeMat); t.position.x = sx; t.rotation.z = r * Math.sign(sx); arm.add(t); }
+    spin.add(arm);
+  }
+  g.add(spin);
+  const glow = new T.Sprite(glowMat); glow.scale.set(1.8, 1.8, 1); g.add(glow);
+  g.position.set(x, groundY(z) + 1.1, z); scene.add(g);
+  return { g, spin };
+}
+
+/* skis, attached to the player's feet */
+const skis = new T.Group(); skis.rotation.order = 'YXZ'; scene.add(skis);
+for (const sx of [-0.17, 0.17]) {
+  const s = new T.Group();
+  const body = new T.Mesh(new T.BoxGeometry(0.11, 0.035, 1.7), M.red); body.position.z = -0.75; s.add(body);
+  const stripe = new T.Mesh(new T.BoxGeometry(0.04, 0.04, 1.5), M.gold); stripe.position.set(0, 0.005, -0.75); s.add(stripe);
+  const tip = new T.Mesh(new T.BoxGeometry(0.11, 0.035, 0.25), M.red); tip.position.set(0, 0.06, -1.68); tip.rotation.x = 0.5; s.add(tip);
+  const bind = new T.Mesh(new T.BoxGeometry(0.13, 0.08, 0.3), M.ink); bind.position.set(0, 0.05, 0.05); s.add(bind);
+  s.position.x = sx; s.children.forEach(c => { c.castShadow = true; }); skis.add(s);
+}
+
+/* falling snow that streams past at speed */
+const FLAKES = reduce ? 250 : 700;
+const snowG = new T.BufferGeometry(), sp = new Float32Array(FLAKES * 3);
+snowG.setAttribute('position', new T.BufferAttribute(sp, 3));
+scene.add(new T.Points(snowG, new T.PointsMaterial({ color: 0xffffff, size: 0.09, transparent: true, opacity: 0.95 })));
+function seedSnow(z0) { for (let i = 0; i < FLAKES; i++) { const z = z0 - rr(-5, 70); sp[i * 3] = rr(-22, 22); sp[i * 3 + 2] = z; sp[i * 3 + 1] = groundY(z) + rr(0, 14); } }
+
+/* ---------- state ---------- */
+let best = 0;
+try { best = parseInt(localStorage.getItem('powder3d-best') || '0', 10) || 0; } catch (e) { best = 0; }
+const S = { state: 'ready', time: 0, overAt: 0 };
+let objs = [], parts = [];
+const chunkG = new T.IcosahedronGeometry(1, 0);
+
+function clearWorld() { objs.forEach(o => scene.remove(o.g)); parts.forEach(p => scene.remove(p.m)); objs = []; parts = []; }
+function reset() {
+  clearWorld(); seed = (Date.now() % 100000) + 1;
+  Object.assign(S, { x: 0, z: 0, vx: 0, speed: 0, dir: 1, drift: 0, genZ: -32, flakes: 0, bonus: 0, dist: 0, score: 0, combo: 0, lastFlake: -9, nextMile: 250, shake: 0, crashT: 0, roll: 0, kick: 0 });
+  for (let z = 8; z > -32; z -= 7) edgeRow(z);
+  spawn(); seedSnow(0);
+}
+function edgeRow(z) {
+  for (const side of [-1, 1]) {
+    objs.push({ t: 'edge', g: makeTree(side * rr(HALF + 1.5, HALF + 4), z + rr(-2, 2), rr(1.4, 2), false), z });
+    if (rnd() < 0.6) objs.push({ t: 'edge', g: makeTree(side * rr(HALF + 6, HALF + 14), z + rr(-3, 3), rr(1.6, 2.4), false), z });
+  }
+}
+const diff = () => Math.min(1, S.dist / 2500);
+function clearOf(x, z, d) {
+  for (let i = objs.length - 1; i >= 0 && i > objs.length - 30; i--) { const o = objs[i]; if (o.t !== 'edge' && Math.hypot(o.x - x, o.z - z) < d) return false; }
+  return true;
+}
+function spawn() {
+  while (S.genZ > S.z - 170) {
+    const d = diff();
+    S.genZ -= rr(7, 12) * (1 - d * 0.35);
+    const z = S.genZ;
+    edgeRow(z);
+    if (rnd() < 0.25) {
+      const dir = rnd() < 0.5 ? -1 : 1, fx = rr(-HALF + 6, HALF - 6);
+      for (let j = 0; j < 5; j++) {
+        const x = fx + dir * j * 3.6, zz = z - j * 5.5;
+        if (Math.abs(x) < HALF - 1.5) { const f = makeFlake(x, zz); objs.push({ t: 'flake', g: f.g, spin: f.spin, x, z: zz, ph: rnd() * 6 }); }
+      }
+    }
+    const n = rnd() < 0.35 + d * 0.4 ? 2 : 1;
+    for (let j = 0; j < n; j++) {
+      const x = rr(-HALF + 1.5, HALF - 1.5), zz = z + rr(-3, 3);
+      if (!clearOf(x, zz, 4.5)) continue;
+      if (rnd() < 0.18) { const s = rr(0.8, 1.3); objs.push({ t: 'rock', g: makeRock(x, zz, s), x, z: zz, s, r: 0.75 * s }); }
+      else { const s = rr(0.9, 1.4); objs.push({ t: 'tree', g: makeTree(x, zz, s, true), x, z: zz, s, r: 0.5 * s }); }
+    }
+  }
+}
+
+/* ---------- feedback ---------- */
+let audio = null;
+function tone(f, d, type, vol, up) {
+  try {
+    if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+    const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    o.frequency.exponentialRampToValueAtTime(up ? f * 1.5 : Math.max(40, f * 0.3), t + d);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + d);
+    o.connect(g).connect(audio.destination); o.start(t); o.stop(t + d);
+  } catch (e) { audio = null; }
+}
+const buzz = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* not allowed */ } };
+const tmp = new T.Vector3();
+function popAt(x, y, z, text, cls) {
+  tmp.set(x, y, z).project(camera);
+  if (tmp.z > 1) return;
+  const el = document.createElement('div');
+  el.className = 'pop' + (cls ? ' ' + cls : ''); el.textContent = text;
+  el.style.left = clamp((tmp.x + 1) / 2 * innerWidth, 60, innerWidth - 60) + 'px';
+  el.style.top = clamp((1 - tmp.y) / 2 * innerHeight, 90, innerHeight - 60) + 'px';
+  $('pops').append(el);
+  requestAnimationFrame(() => { el.style.transform = 'translate(-50%,-170%)'; el.style.opacity = '0'; });
+  setTimeout(() => el.remove(), 750);
+}
+let bannerTimer = 0;
+function banner(text) { const b = $('banner'); b.textContent = text; b.classList.add('on'); clearTimeout(bannerTimer); bannerTimer = setTimeout(() => b.classList.remove('on'), 1300); }
+function burst(x, y, z, n, mat, power, size) {
+  for (let i = 0; i < n; i++) {
+    const m = new T.Mesh(chunkG, mat), s = rr(0.4, 1) * size;
+    m.scale.setScalar(s); m.position.set(x + rr(-0.3, 0.3), y + rr(0, 0.3), z + rr(-0.3, 0.3)); scene.add(m);
+    parts.push({ m, v: new T.Vector3(rr(-1, 1) * power, rr(0.4, 1.4) * power, rr(-1, 1) * power), life: rr(0.5, 1), s });
+  }
+}
+
+/* ---------- flow ---------- */
+function show(id, on) {
+  const el = $(id);
+  if (on) { el.hidden = false; requestAnimationFrame(() => el.classList.remove('off')); }
+  else { el.classList.add('off'); setTimeout(() => { if (el.classList.contains('off')) el.hidden = true; }, 220); }
+}
+function begin() { reset(); S.state = 'play'; S.speed = 8; $('hud').hidden = false; tone(520, 0.12, 'sine', 0.05, true); }
+function act() {
+  if (S.state === 'ready') { show('startView', false); begin(); }
+  else if (S.state === 'play') { S.dir *= -1; tone(260, 0.08, 'triangle', 0.03, false); }
+  else if (S.state === 'over' && performance.now() - S.overAt > 500) { show('overView', false); begin(); }
+}
+function crash() {
+  S.state = 'crash'; S.crashT = 0; S.shake = reduce ? 0 : 0.5;
+  burst(S.x, groundY(S.z) + 0.5, S.z - 1, 26, M.snow, 5, 0.18);
+  const f = $('frost'); f.classList.add('on'); setTimeout(() => f.classList.remove('on'), 80);
+  tone(200, 0.4, 'sawtooth', 0.07, false); buzz(130);
+}
+function gameOver() {
+  S.state = 'over'; S.overAt = performance.now();
+  const isBest = S.score > best;
+  if (isBest) { best = S.score; try { localStorage.setItem('powder3d-best', String(best)); } catch (e) { /* storage blocked */ } }
+  $('finalScore').textContent = S.score; $('finalDist').textContent = S.dist + ' m';
+  $('finalFlakes').textContent = S.flakes; $('finalBest').textContent = best;
+  $('newBest').hidden = !isBest; $('bestStart').textContent = 'Best ' + best;
+  $('hud').hidden = true; show('overView', true);
+}
+
+/* ---------- update ---------- */
+function play(dt) {
+  const d = diff();
+  S.speed += ((15 + 15 * d) - S.speed) * Math.min(1, dt * 0.8);
+  const tx = S.dir * S.speed * 0.7;
+  S.vx += (tx - S.vx) * Math.min(1, dt * 4);
+  S.drift = clamp((tx - S.vx) / S.speed, -0.9, 0.9);
+  S.x += S.vx * dt; S.z -= S.speed * dt;
+  const slide = Math.abs(S.drift);
+  if (slide > 0.12 && rnd() < slide * 2) {
+    const side = -Math.sign(S.drift);
+    for (let i = 0; i < 2; i++) {
+      const m = new T.Mesh(chunkG, M.snow), s = rr(0.04, 0.1);
+      m.scale.setScalar(s); m.position.set(S.x + side * 0.4, groundY(S.z) + 0.1, S.z - rr(0.5, 1.5)); scene.add(m);
+      parts.push({ m, v: new T.Vector3(side * rr(3, 7) * slide + S.vx * 0.5, rr(1.5, 3.5), -S.speed * 0.6), life: rr(0.3, 0.6), s });
+    }
+  }
+  if (Math.abs(S.x) > HALF) { crash(); return; }
+  const fy = groundY(S.z);
+  for (const o of objs) {
+    if (o.t === 'edge' || o.got || Math.abs(o.z - S.z) > 2.5) continue;
+    const dist = Math.hypot(o.x - S.x, o.z - S.z);
+    if (o.t === 'flake') {
+      if (dist < 1.3) {
+        o.got = true; scene.remove(o.g); S.flakes++;
+        S.combo = S.time - S.lastFlake < 1.6 ? Math.min(5, S.combo + 1) : 1; S.lastFlake = S.time;
+        const pts = 10 * S.combo; S.bonus += pts;
+        popAt(o.x, fy + 1.2, o.z - 2, '+' + pts + (S.combo > 1 ? '  x' + S.combo : ''));
+        tone(700 + S.combo * 120, 0.12, 'sine', 0.05, true); buzz(10);
+      }
+    } else if (dist < o.r + 0.32) { crash(); return; }
+    else if (!o.passed && o.z > S.z) {
+      o.passed = true;
+      if (Math.abs(o.x - S.x) < o.r + 1.6) { S.bonus += 5; popAt(o.x, fy + 1.5, S.z - 3, 'Close +5', 'close'); tone(1200, 0.06, 'square', 0.02, true); }
+    }
+  }
+  if (S.combo > 1 && S.time - S.lastFlake > 1.6) S.combo = 0;
+  S.dist = Math.floor(-S.z);
+  if (S.dist >= S.nextMile) { banner(S.nextMile + ' m'); S.nextMile += 250; tone(660, 0.25, 'triangle', 0.05, true); }
+  S.score = S.dist + S.bonus;
+  $('score').textContent = S.score; $('flakes').textContent = S.flakes;
+  $('speed').textContent = Math.round(Math.hypot(S.speed, S.vx) * 3.6) + ' km/h';
+  const cb = $('combo'); cb.hidden = S.combo < 2; cb.textContent = 'x' + S.combo;
+}
+
+function update(dt) {
+  S.time += dt;
+  if (S.state === 'play') play(dt);
+  else if (S.state === 'crash' || S.state === 'over') {
+    S.speed *= Math.pow(0.05, dt); S.vx *= Math.pow(0.05, dt);
+    S.x += S.vx * dt; S.z -= S.speed * dt; S.crashT += dt;
+    if (S.state === 'crash' && S.crashT > 1) gameOver();
+  }
+  const fy = groundY(S.z);
+  /* camera: look where you are heading, lean into the carve */
+  const heading = S.speed ? Math.atan2(S.vx, S.speed) : 0;
+  const crashed = S.state === 'crash' || S.state === 'over';
+  const fall = crashed ? Math.min(1, S.crashT * 2) : 0;
+  S.roll += ((crashed ? 1.1 : -S.drift * 0.3) - S.roll) * Math.min(1, dt * (crashed ? 3 : 6));
+  S.shake = Math.max(0, S.shake - dt);
+  const sh = S.shake + (S.state === 'play' && !reduce ? diff() * 0.02 : 0);
+  const bob = S.state === 'play' ? Math.sin(S.time * 9) * 0.02 : 0;
+  camera.position.set(S.x + rr(-1, 1) * sh * 0.3, fy + EYE - fall * 1.05 + bob + rr(-1, 1) * sh * 0.2, S.z + 0.35);
+  camera.rotation.set(-0.3 + fall * 0.25 + (S.state === 'ready' ? Math.sin(S.time * 0.6) * 0.02 : 0), -heading * 0.75, S.roll);
+  const fov = 72 + (S.state === 'play' ? clamp((S.speed - 15) / 15, 0, 1) * 12 : 0);
+  if (Math.abs(camera.fov - fov) > 0.05) { camera.fov += (fov - camera.fov) * Math.min(1, dt * 2); camera.updateProjectionMatrix(); }
+  /* skis point a little further into the turn than you travel */
+  skis.visible = !crashed;
+  skis.position.set(S.x, fy + 0.02, S.z);
+  skis.rotation.set(-Math.atan(SL), -(heading - S.drift * 0.9), 0);
+  /* follow-the-player pieces */
+  far.position.set(S.x * 0.2, fy, S.z);
+  ground.position.set(0, fy, S.z);
+  gtex.offset.y = -S.z * (LEN / TILE) / LEN;
+  sun.position.set(S.x - 25, fy + 40, S.z - 10); sun.target.position.set(S.x, fy, S.z - 18);
+
+  for (const o of objs) {
+    if (o.t === 'flake' && !o.got) { o.spin.rotation.z += dt * 2; o.spin.rotation.y = Math.sin(S.time + o.ph) * 0.6; o.g.position.y = groundY(o.z) + 1.1 + Math.sin(S.time * 3 + o.ph) * 0.12; }
+  }
+  objs = objs.filter(o => { const keep = o.z < S.z + 12 && !o.got; if (!keep) scene.remove(o.g); return keep; });
+  if (S.state !== 'over') spawn();
+
+  for (const p of parts) {
+    p.v.y -= G * dt; p.m.position.addScaledVector(p.v, dt); p.life -= dt;
+    const gy = groundY(p.m.position.z) + p.s;
+    if (p.m.position.y < gy) { p.m.position.y = gy; p.v.multiplyScalar(0.4); }
+    if (p.life < 0.3) p.m.scale.setScalar(p.s * Math.max(0, p.life / 0.3));
+  }
+  parts = parts.filter(p => { if (p.life <= 0) scene.remove(p.m); return p.life > 0; });
+
+  for (let i = 0; i < FLAKES; i++) {
+    sp[i * 3 + 1] -= dt * 1.2; sp[i * 3] += Math.sin(S.time + i) * dt * 0.3;
+    const z = sp[i * 3 + 2];
+    if (z > S.z + 4 || sp[i * 3 + 1] < groundY(z)) { const nz = S.z - rr(20, 75); sp[i * 3] = S.x + rr(-22, 22); sp[i * 3 + 2] = nz; sp[i * 3 + 1] = groundY(nz) + rr(1, 14); }
+  }
+  snowG.attributes.position.needsUpdate = true;
+}
+
+function resize() {
+  renderer.setSize(innerWidth, innerHeight, false);
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+}
+let last = performance.now(), paused = false;
+function frame(t) {
+  const dt = Math.min(1 / 30, (t - last) / 1000); last = t;
+  if (!paused) { update(dt); renderer.render(scene, camera); }
+  requestAnimationFrame(frame);
+}
+function start(data) {
+  if (data && typeof data.best === 'number' && data.best > best) best = data.best;
+  $('bestStart').textContent = 'Best ' + best;
+  resize(); addEventListener('resize', resize);
+  reset();
+  stage.addEventListener('pointerdown', e => { e.preventDefault(); act(); });
+  addEventListener('keydown', e => { if (e.code === 'Space' || e.code === 'Enter' || e.code.startsWith('Arrow')) { e.preventDefault(); act(); } });
+  document.addEventListener('visibilitychange', () => { paused = document.hidden; last = performance.now(); });
+  requestAnimationFrame(t => { last = t; frame(t); });
+}
+window.claude?.hot?.snapshot?.(() => ({ best }));
+if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data ?? {});
+}
+}
+</script>
+
+<a id="homeBtn" href="../" aria-label="All games" style="position:fixed;z-index:20;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 16px);width:44px;height:44px;border-radius:999px;background:rgba(255,255,255,.94);border:1px solid #d3e2ee;display:grid;place-items:center;cursor:pointer">
+  <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 9.5 10 3l7 6.5M5 8v9h4v-5h2v5h4V8" fill="none" stroke="#0e2236" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</a>
+<script>
+{
+  /* The home button shows on the start and game-over screens, and hides while you play. */
+  const hud = document.getElementById('hud'), btn = document.getElementById('homeBtn');
+  if (hud && btn) {
+    const sync = () => { btn.hidden = !hud.hidden; };
+    const hudObs = new MutationObserver(sync);
+    hudObs.observe(hud, { attributes: true, attributeFilter: ['hidden'] });
+    sync();
+  }
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(err => console.warn('Offline mode unavailable:', err));
+}
+</script>

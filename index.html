@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Winter Games</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Winter Games">
+<meta name="theme-color" content="#3f97e6">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--sky-top:#3f97e6;--sky-low:#d3ebfb;--snow:#f6fafe;--ink:#0e2236;--muted:#46607a;--card:#ffffff;--edge:#d3e2ee;--accent:#ff4b3e;--accent-2:#ffc21a;--radius:20px;--gap:16px;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%}
+body{background:var(--snow);color:var(--ink);font:16px/1.45 Fredoka,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+.top{background:linear-gradient(var(--sky-top),var(--sky-low));padding:calc(env(safe-area-inset-top,0px) + 40px) max(5vw,16px,env(safe-area-inset-right,0px)) 72px max(5vw,16px,env(safe-area-inset-left,0px));color:#fff}
+h1{margin:0;font-size:44px;line-height:1.05;letter-spacing:-.02em;font-weight:700;text-shadow:0 1px 2px rgba(14,34,54,.3)}
+.top p{margin:6px 0 0;font-size:17px;font-weight:500;text-shadow:0 1px 2px rgba(14,34,54,.3)}
+main{max-width:1000px;margin:-48px auto 0;padding:0 max(5vw,16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 32px) max(5vw,16px,env(safe-area-inset-left,0px));display:grid;gap:var(--gap);grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.game{display:grid;grid-template-rows:auto 1fr;background:var(--card);border:1px solid var(--edge);border-radius:var(--radius);overflow:hidden;color:inherit;text-decoration:none;cursor:pointer;transition:transform 150ms ease,border-color 150ms ease}
+.game:hover{border-color:#a9c7e0}
+.game:active{transform:scale(.98)}
+.game:focus-visible{outline:3px solid var(--sky-top);outline-offset:3px}
+.game img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;background:var(--sky-low)}
+.info{padding:14px 16px 16px;display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center}
+.info h2{margin:0;font-size:22px;font-weight:700;letter-spacing:-.01em}
+.info p{grid-column:1/-1;margin:0;color:var(--muted);font-size:15px}
+.best{font-size:13px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.play{grid-row:1;grid-column:2;background:var(--accent);color:#fff;font-weight:600;font-size:15px;border-radius:999px;padding:6px 14px}
+.install{grid-column:1/-1;background:var(--card);border:1px solid var(--edge);border-radius:var(--radius);padding:14px 16px;display:flex;gap:12px;align-items:center;color:var(--muted);font-size:15px}
+.install svg{flex:none;width:28px;height:28px}
+.install b{color:var(--ink);font-weight:600}
+@media (prefers-reduced-motion:reduce){.game{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Winter Games</h1>
+  <p>Three snowy games. One finger each.</p>
+</header>
+<main>
+  <div class="install" id="install" hidden>
+    <svg viewBox="0 0 28 28" aria-hidden="true"><rect x="5" y="10" width="18" height="15" rx="3" fill="none" stroke="#3f97e6" stroke-width="2"/><path d="M14 3v14M9 8l5-5 5 5" fill="none" stroke="#3f97e6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>To install: tap <b>Share</b> in Safari, then <b>Add to Home Screen</b>.</span>
+  </div>
+  <a class="game" href="powder-run-3d/">
+    <img src="img/powder-run-3d.jpg" alt="First-person view down a sunny ski slope lined with pines" width="640" height="400">
+    <div class="info"><h2>Powder Run 3D</h2><span class="play">Play</span><p>Ski in first person. Tap to carve, dodge pines, grab snowflakes.</p><span class="best" data-key="powder3d-best"></span></div>
+  </a>
+  <a class="game" href="snow-fort/">
+    <img src="img/snow-fort.jpg" alt="Snowmen marching toward your snow fort in a sunny valley" width="640" height="400">
+    <div class="info"><h2>Snow Fort</h2><span class="play">Play</span><p>Drag to aim, lift to throw. Hold off waves of snowmen.</p><span class="best" data-key="snowfort-best"></span></div>
+  </a>
+  <a class="game" href="powder-run/">
+    <img src="img/powder-run.jpg" alt="Snowboarder carving down a slope seen from above" width="640" height="400">
+    <div class="info"><h2>Powder Run</h2><span class="play">Play</span><p>The original. Tap to slide the other way, chain snowflake combos.</p><span class="best" data-key="powder-best"></span></div>
+  </a>
+</main>
+<script>
+{
+  document.querySelectorAll('.best').forEach(el => {
+    let v = 0;
+    try { v = parseInt(localStorage.getItem(el.dataset.key) || '0', 10) || 0; } catch (e) { v = 0; }
+    el.textContent = v ? 'Best ' + v : 'Not played yet';
+  });
+  const standalone = window.navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  document.getElementById('install').hidden = standalone || !ios;
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(err => console.warn('Offline mode unavailable:', err));
+}
+</script>
+</body>
+</html>
