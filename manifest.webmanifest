@@ -1,7 +1,7 @@
 {
   "name": "Winter Games",
   "short_name": "Winter Games",
-  "description": "Three snowy one-finger games: Powder Run 3D, Snow Fort and Powder Run.",
+  "description": "Four snowy phone games: Powder Run 2, Powder Run 3D, Snow Fort and Powder Run.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
