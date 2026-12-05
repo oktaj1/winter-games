@@ -21,7 +21,7 @@
    COLOUR fresh white snow, cool blue sun shadows, pine green, scarlet jacket, yellow board, ice blue flakes
    TYPE Fredoka for title, score and text
    LAYOUT canvas fills the screen; score top left, flakes top right; one card in the middle at rest */
-:root{--snow:#fbfdff;--groove:#d4e4f1;--shade:#b9d2e8;--spray:#a9c7e0;--pine:#2e8a5f;--pine-dark:#1a5e40;--pine-light:#4fb07f;--trunk:#7a4a2b;--rock:#7f91a3;--ink:#0e2236;--muted:#46607a;--accent:#ff4b3e;--accent-2:#ffc21a;--ice:#1597e5;--card:#ffffff;--edge:#d3e2ee;--cap:#ffffff;--sun:#fff1c2;--flurry:#c3d9ec;--ice-soft:#e8f4fd;--pad-bg:rgba(255,255,255,.72);--st-snow:#ffffff;--st-ice:#7cc4ea;--st-mud:#a58262;--st-mud-dark:#5e4129;--st-mud-hi:#c9a985;--puddle:#5e4129;--puddle-hi:#8d6b4b;--radius:20px;color-scheme:light}
+:root{--snow:#fbfdff;--groove:#d4e4f1;--shade:#b9d2e8;--spray:#a9c7e0;--pine:#2e8a5f;--pine-dark:#1a5e40;--pine-light:#4fb07f;--trunk:#7a4a2b;--rock:#7f91a3;--ink:#0e2236;--muted:#46607a;--accent:#ff4b3e;--accent-2:#ffc21a;--ice:#1597e5;--card:#ffffff;--edge:#d3e2ee;--cap:#ffffff;--sun:#fff1c2;--flurry:#c3d9ec;--ice-soft:#e8f4fd;--pad-bg:rgba(255,255,255,.72);--scrim:rgba(14,34,54,.28);--st-snow:#ffffff;--st-ice:#7cc4ea;--st-mud:#a58262;--st-mud-dark:#5e4129;--st-mud-hi:#c9a985;--puddle:#5e4129;--puddle-hi:#8d6b4b;--radius:20px;color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
@@ -71,6 +71,36 @@ button.cta{border:0;font-family:inherit;cursor:pointer}
 .stages .rider{flex-direction:row;justify-content:center;gap:6px;padding:8px 4px;flex-wrap:wrap}
 .stages .rider svg{width:28px;height:28px}
 .stages .rider small{width:100%}
+#lbView{z-index:5;background:var(--scrim)}
+.lb-link{padding-top:6px}
+.entry{border-top:1px solid var(--edge);margin:4px -22px 12px;padding:14px 22px 0}
+.entry-t{margin:0 0 10px;font-weight:600;font-size:16px}
+.letters{display:flex;justify-content:center;gap:10px;margin-bottom:12px}
+.slot{display:flex;flex-direction:column;align-items:center}
+.arrow{appearance:none;border:0;background:none;color:var(--muted);width:48px;height:36px;display:grid;place-items:center;cursor:pointer;border-radius:10px}
+.arrow:hover{color:var(--ink);background:var(--ice-soft)}
+.arrow svg{width:20px;height:20px}
+.letter{display:grid;place-items:center;width:48px;height:56px;border:2px solid var(--edge);border-radius:12px;font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}
+.letter.sel{border-color:var(--ice)}
+.entry-msg{margin:8px 0 0;font-size:14px;color:var(--muted);min-height:20px}
+.entry-msg.bad{color:var(--accent)}
+button.cta[disabled]{opacity:.6;cursor:default}
+.lb h2{margin:0 0 12px;font-size:28px;line-height:1.1;letter-spacing:-.02em}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--ice-soft);border-radius:12px;padding:4px;margin-bottom:12px}
+.tab{appearance:none;border:0;background:none;font:inherit;font-size:15px;font-weight:600;color:var(--muted);border-radius:9px;min-height:36px;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--card);color:var(--ink);box-shadow:0 0 0 1px var(--edge)}
+.tab:focus-visible,.arrow:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
+.rows{list-style:none;margin:0;padding:0;text-align:left;min-height:330px}
+.rows li{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:8px;height:33px;padding:0 8px;border-radius:8px;font-variant-numeric:tabular-nums}
+.rows li:nth-child(odd){background:var(--ice-soft)}
+.rows li.me{background:var(--accent-2)}
+.rows .rk{color:var(--muted);font-size:14px;font-weight:600}
+.rows .nm{font-weight:700;letter-spacing:.06em}
+.rows .sc{font-weight:600;text-align:right}
+.rows li.sk span{display:block;height:12px;border-radius:6px;background:var(--edge);animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.45}}
+.lb-msg{margin:10px 0 0;font-size:14px;color:var(--muted);min-height:20px}
+@media (prefers-reduced-motion:reduce){.rows li.sk span{animation:none}}
 @media (max-height:720px){h1{font-size:36px}.card{padding:18px 18px 14px}.sub{margin-bottom:12px}.riders{margin-bottom:12px}.rider svg{width:34px;height:34px}}
 @media (prefers-reduced-motion:reduce){.overlay,.card,.chip,.rider,.pad{transition:none}}
 </style>
@@ -101,6 +131,20 @@ button.cta{border:0;font-family:inherit;cursor:pointer}
       </div>
       <button type="button" class="cta" id="startBtn"><span class="finger" aria-hidden="true"></span>Start</button>
       <div class="hint" id="bestStart">Best 0</div>
+      <button type="button" class="link lb-link" data-lb-open hidden>Leaderboard</button>
+    </div>
+  </div>
+  <div class="overlay off" id="lbView" hidden>
+    <div class="card lb" role="dialog" aria-labelledby="lbTitle">
+      <h2 id="lbTitle">Leaderboard</h2>
+      <div class="tabs" role="tablist" aria-label="Stage">
+        <button type="button" class="tab" role="tab" data-board="snow" aria-selected="true">Snow</button>
+        <button type="button" class="tab" role="tab" data-board="ice" aria-selected="false">Ice</button>
+        <button type="button" class="tab" role="tab" data-board="mud" aria-selected="false">Mud</button>
+      </div>
+      <ol class="rows" id="lbRows" aria-live="polite"></ol>
+      <p class="lb-msg" id="lbMsg" role="status"></p>
+      <button type="button" class="cta" id="lbClose">Close</button>
     </div>
   </div>
   <div class="overlay off" id="overView" hidden>
@@ -109,8 +153,17 @@ button.cta{border:0;font-family:inherit;cursor:pointer}
       <div class="lbl">Wiped out</div>
       <div class="big" id="finalScore">0</div>
       <div class="row"><span>Distance <b id="finalDist">0 m</b></span><span>Flakes <b id="finalFlakes">0</b></span><span>Best <b id="finalBest">0</b></span></div>
-      <span class="cta"><span class="finger" aria-hidden="true"></span>Tap to ride again</span>
-      <div><button type="button" class="link" id="changeRide">Change ride or stage</button></div>
+      <div class="entry" id="entry" hidden>
+        <p class="entry-t">Top 10! Enter your name</p>
+        <div class="letters"><div class="slot"><button type="button" class="arrow" data-slot="0" data-d="1" aria-label="Letter 1: next"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 12l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><output class="letter" id="letter0" aria-label="Letter 1">A</output><button type="button" class="arrow" data-slot="0" data-d="-1" aria-label="Letter 1: previous"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div class="slot"><button type="button" class="arrow" data-slot="1" data-d="1" aria-label="Letter 2: next"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 12l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><output class="letter" id="letter1" aria-label="Letter 2">A</output><button type="button" class="arrow" data-slot="1" data-d="-1" aria-label="Letter 2: previous"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div class="slot"><button type="button" class="arrow" data-slot="2" data-d="1" aria-label="Letter 3: next"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 12l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><output class="letter" id="letter2" aria-label="Letter 3">A</output><button type="button" class="arrow" data-slot="2" data-d="-1" aria-label="Letter 3: previous"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
+        <button type="button" class="cta" id="saveBtn">Save score</button>
+        <div><button type="button" class="link" id="skipBtn">Skip</button></div>
+      </div>
+      <p class="entry-msg" id="entryMsg" role="status"></p>
+      <div id="afterRun">
+        <button type="button" class="cta" id="againBtn"><span class="finger" aria-hidden="true"></span>Ride again</button>
+        <div><button type="button" class="link" id="changeRide">Change ride or stage</button><button type="button" class="link" data-lb-open hidden>Leaderboard</button></div>
+      </div>
     </div>
   </div>
 </div>
@@ -142,6 +195,116 @@ let best = 0;
 function loadBest() { try { best = parseInt(localStorage.getItem(bestKey()) || '0', 10) || 0; } catch (e) { best = 0; } }
 loadBest();
 const bestText = () => 'Best on ' + STAGES[stageKey].name + ' ' + best;
+
+/* ---------- leaderboard (Firebase Firestore over REST, no SDK) ---------- */
+/* The web apiKey is a public identifier, not a secret. Access is limited by app/firestore.rules. */
+const LB_CONFIG = { projectId: 'winter-games-dau-3195', apiKey: 'AIzaSyBSIXEJbvEXdVJIeRxKngfG5JW6AedjtJk' };
+const LB_ON = !!(LB_CONFIG.projectId && LB_CONFIG.apiKey);
+const LB_PENDING = 'powder2-lb-pending', LB_MINE = 'powder2-lb-mine';
+const lbUrl = (stage, extra) => 'https://firestore.googleapis.com/v1/projects/' + encodeURIComponent(LB_CONFIG.projectId) + '/databases/(default)/documents/boards/pr2-' + stage + '/scores?' + extra + '&key=' + encodeURIComponent(LB_CONFIG.apiKey);
+const store = { get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage blocked */ } } };
+async function lbFetch(url, opts, tries = 3) {
+  for (let i = 0; ; i++) {
+    const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 8000);
+    try {
+      const res = await fetch(url, Object.assign({}, opts, { signal: ctrl.signal }));
+      clearTimeout(timer);
+      const body = await res.json().catch(() => ({}));
+      if (res.ok) return body;
+      const err = new Error((body.error && body.error.message) || 'HTTP ' + res.status);
+      err.status = res.status; err.code = body.error && body.error.status;
+      throw err;
+    } catch (e) {
+      clearTimeout(timer);
+      const permanent = e.status && e.status < 500 && e.status !== 429;
+      if (permanent || i >= tries - 1) throw e;
+    }
+    await new Promise(r => setTimeout(r, 500 * 2 ** i));
+  }
+}
+async function lbRead(stage) {
+  const body = await lbFetch(lbUrl(stage, 'orderBy=score%20desc&pageSize=10'));
+  const rows = (body.documents || []).map(d => ({ id: d.name.split('/').pop(), name: String(d.fields.name.stringValue), score: parseInt(d.fields.score.integerValue, 10) || 0 }));
+  store.set('powder2-lb-' + stage, rows);
+  return rows;
+}
+async function lbSend(e) {
+  const fields = { name: { stringValue: e.name }, score: { integerValue: String(e.score) }, dist: { integerValue: String(e.dist) }, rider: { stringValue: e.rider }, ts: { timestampValue: e.ts } };
+  try { await lbFetch(lbUrl(e.stage, 'documentId=' + encodeURIComponent(e.id)), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fields }) }); }
+  catch (err) { if (err.status !== 409) throw err; } /* 409 = already saved, so a retry is safe */
+}
+/* Sends every saved-but-unsent score. Network errors keep it queued; a rejected score is dropped. */
+async function lbFlush() {
+  if (!LB_ON) return 'off';
+  let result = 'sent';
+  for (const e of store.get(LB_PENDING, [])) {
+    try { await lbSend(e); }
+    catch (err) {
+      if (err.status && err.status < 500 && err.status !== 429) { console.warn('Leaderboard rejected a score:', err.message); result = 'rejected'; }
+      else { result = 'queued'; continue; }
+    }
+    store.set(LB_PENDING, store.get(LB_PENDING, []).filter(x => x.id !== e.id));
+  }
+  return result;
+}
+const newId = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)).replace(/-/g, '');
+const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+let initials = (store.get('powder2-initials', 'AAA') + '').replace(/[^A-Z]/g, '').padEnd(3, 'A').slice(0, 3).split('');
+let slotSel = 0, entryOpen = false, lbOpen = false, lbTab = 'snow', overToken = 0;
+function drawLetters() { for (let i = 0; i < 3; i++) { const el = $('letter' + i); el.textContent = initials[i]; el.classList.toggle('sel', i === slotSel); } }
+function bumpLetter(i, d) { slotSel = i; initials[i] = LETTERS[(LETTERS.indexOf(initials[i]) + d + 26) % 26]; drawLetters(); }
+function setEntry(open) { entryOpen = open; $('entry').hidden = !open; $('afterRun').hidden = open; if (open) { slotSel = 0; drawLetters(); } }
+function entryMsg(text, bad) { const m = $('entryMsg'); m.textContent = text; m.classList.toggle('bad', !!bad); }
+async function lbAfterRun() {
+  const token = ++overToken, stage = stageKey, score = S.score;
+  if (!LB_ON || score <= 0) return;
+  let rows;
+  try { rows = await lbRead(stage); } catch (e) { rows = store.get('powder2-lb-' + stage, null); }
+  if (token !== overToken || S.state !== 'over') return;
+  const qualifies = !rows || rows.length < 10 || score > rows[rows.length - 1].score;
+  if (qualifies) setEntry(true);
+}
+async function lbSave() {
+  const name = initials.join('');
+  store.set('powder2-initials', name);
+  const e = { id: newId(), stage: stageKey, name, score: S.score, dist: S.dist, rider: riderKey, ts: new Date().toISOString() };
+  store.set(LB_PENDING, store.get(LB_PENDING, []).concat([e]));
+  store.set(LB_MINE, store.get(LB_MINE, []).concat([e.id]).slice(-50));
+  const btn = $('saveBtn'); btn.disabled = true; btn.textContent = 'Saving...';
+  const result = await lbFlush();
+  btn.disabled = false; btn.textContent = 'Save score';
+  setEntry(false);
+  if (result === 'sent') entryMsg('Saved to the leaderboard as ' + name + '.');
+  else if (result === 'queued') entryMsg('Saved on this phone. It uploads next time you are online.');
+  else entryMsg('This score could not be saved. Try another name.', true);
+}
+function lbRender(rows) {
+  const list = $('lbRows'), mine = store.get(LB_MINE, []);
+  list.replaceChildren(...rows.map((r, i) => {
+    const li = document.createElement('li'); if (mine.includes(r.id)) li.className = 'me';
+    for (const [cls, text] of [['rk', String(i + 1)], ['nm', r.name], ['sc', String(r.score)]]) { const sp = document.createElement('span'); sp.className = cls; sp.textContent = text; li.append(sp); }
+    return li;
+  }));
+}
+async function lbShow(stage) {
+  lbTab = stage;
+  document.querySelectorAll('[data-board]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.board === stage)));
+  const cached = store.get('powder2-lb-' + stage, null), msg = $('lbMsg');
+  if (cached) lbRender(cached);
+  else { const list = $('lbRows'); list.replaceChildren(...Array.from({ length: 6 }, () => { const li = document.createElement('li'); li.className = 'sk'; li.innerHTML = '<span></span><span></span><span></span>'; return li; })); }
+  msg.textContent = cached ? 'Updating...' : 'Loading...';
+  try {
+    const rows = await lbRead(stage);
+    if (lbTab !== stage) return;
+    lbRender(rows); msg.textContent = rows.length ? '' : 'No scores yet. Be the first!';
+  } catch (e) {
+    if (lbTab !== stage) return;
+    if (!cached) $('lbRows').replaceChildren();
+    msg.textContent = cached ? 'Offline. Showing the last saved board.' : 'Could not load scores. Check your connection and try again.';
+  }
+}
+function openLb() { lbOpen = true; show('lb', true); lbShow(stageKey); }
+function closeLb() { lbOpen = false; show('lb', false); }
 const RIDERS = { board: { turn: 4.5, speed: 1 }, ski: { turn: 7.5, speed: 0.95 }, sled: { turn: 3.2, speed: 1.12 } };
 let riderKey = 'board';
 try { const v = localStorage.getItem('powder2-rider'); if (v && RIDERS[v]) riderKey = v; } catch (e) { riderKey = 'board'; }
@@ -273,10 +436,10 @@ function act(side = 1) {
   else if (S.state === 'play' && S.air > 0) {
     if (S.trickT - S.trickA < 1.2 && S.trickT < Math.PI * 6 - 0.1) { if (S.trickT === 0) S.trickDir = side; S.trickT += Math.PI * 2; tone(500 + S.trickT * 40, 0.1, 'triangle', 0.04, true); }
   }
-  else if (S.state === 'over' && performance.now() - S.overAt > 450) { show('over', false); reset(); begin(); }
+  else if (S.state === 'over' && !entryOpen && !lbOpen && performance.now() - S.overAt > 450) { show('over', false); setEntry(false); entryMsg(''); reset(); begin(); }
 }
 function show(which, on) {
-  const el = which === 'start' ? $('startView') : $('overView');
+  const el = which === 'start' ? $('startView') : which === 'lb' ? $('lbView') : $('overView');
   if (on) { el.hidden = false; requestAnimationFrame(() => el.classList.remove('off')); }
   else { el.classList.add('off'); setTimeout(() => { if (el.classList.contains('off')) el.hidden = true; }, 220); }
 }
@@ -292,7 +455,8 @@ function gameOver() {
   $('finalScore').textContent = S.score; $('finalDist').textContent = S.dist + ' m';
   $('finalFlakes').textContent = S.flakes; $('finalBest').textContent = best;
   $('newBest').hidden = !isBest; $('bestStart').textContent = bestText();
-  $('hud').hidden = true; $('pads').hidden = true; show('over', true);
+  $('hud').hidden = true; $('pads').hidden = true; setEntry(false); entryMsg(''); show('over', true);
+  lbAfterRun();
 }
 
 function launch() {
@@ -612,7 +776,7 @@ function start(data) {
   resize();
   window.addEventListener('resize', resize);
   $('stage').addEventListener('pointerdown', e => {
-    if (e.target.closest('#startView .card') || e.target.closest('#changeRide')) return;
+    if (e.target.closest('.card') || lbOpen) return;
     e.preventDefault();
     const side = e.clientX < innerWidth / 2 ? -1 : 1;
     if (S.state === 'play') { held.set(e.pointerId, side); try { $('stage').setPointerCapture(e.pointerId); } catch (err) { /* capture unsupported */ } }
@@ -626,7 +790,7 @@ function start(data) {
   document.querySelectorAll('[data-rider]').forEach(b => b.addEventListener('click', () => pickRider(b.dataset.rider)));
   $('startBtn').addEventListener('click', () => { if (S.state === 'ready') act(); });
   $('changeRide').addEventListener('click', () => {
-    if (S.state !== 'over') return;
+    if (S.state !== 'over' || entryOpen) return;
     show('over', false); S.state = 'ready'; reset(); show('start', true);
   });
   document.querySelectorAll('[data-level]').forEach(b => b.addEventListener('click', () => pickStage(b.dataset.level)));
@@ -648,7 +812,23 @@ function start(data) {
       if (S.air > 0 && !e.repeat) act(side);
       return;
     }
+    if (entryOpen) {
+      if (/^Key[A-Z]$/.test(e.code)) { initials[slotSel] = e.code.slice(3); slotSel = Math.min(2, slotSel + 1); drawLetters(); }
+      else if (e.code === 'Backspace') { slotSel = Math.max(0, slotSel - 1); drawLetters(); }
+      return;
+    }
+    if (lbOpen) { if (e.code === 'Escape') closeLb(); return; }
     if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); act(1); } });
+  $('againBtn').addEventListener('click', () => act(1));
+  document.querySelectorAll('.arrow').forEach(b => b.addEventListener('click', () => bumpLetter(+b.dataset.slot, +b.dataset.d)));
+  for (let i = 0; i < 3; i++) $('letter' + i).addEventListener('click', () => { slotSel = i; drawLetters(); });
+  $('saveBtn').addEventListener('click', lbSave);
+  $('skipBtn').addEventListener('click', () => { setEntry(false); entryMsg(''); });
+  document.querySelectorAll('[data-lb-open]').forEach(b => { b.hidden = !LB_ON; b.addEventListener('click', openLb); });
+  document.querySelectorAll('[data-board]').forEach(b => b.addEventListener('click', () => lbShow(b.dataset.board)));
+  $('lbClose').addEventListener('click', closeLb);
+  window.addEventListener('online', () => { lbFlush(); });
+  lbFlush();
   document.addEventListener('visibilitychange', () => { paused = document.hidden; lastT = performance.now(); });
   requestAnimationFrame(t => { lastT = t; frame(t); });
 }
