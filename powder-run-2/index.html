@@ -21,7 +21,7 @@
    COLOUR fresh white snow, cool blue sun shadows, pine green, scarlet jacket, yellow board, ice blue flakes
    TYPE Fredoka for title, score and text
    LAYOUT canvas fills the screen; score top left, flakes top right; one card in the middle at rest */
-:root{--snow:#fbfdff;--groove:#d4e4f1;--shade:#b9d2e8;--spray:#a9c7e0;--pine:#2e8a5f;--pine-dark:#1a5e40;--pine-light:#4fb07f;--trunk:#7a4a2b;--rock:#7f91a3;--ink:#0e2236;--muted:#46607a;--accent:#ff4b3e;--accent-2:#ffc21a;--ice:#1597e5;--card:#ffffff;--edge:#d3e2ee;--cap:#ffffff;--sun:#fff1c2;--flurry:#c3d9ec;--ice-soft:#e8f4fd;--pad-bg:rgba(255,255,255,.72);--scrim:rgba(14,34,54,.28);--st-snow:#ffffff;--st-ice:#7cc4ea;--st-mud:#a58262;--st-mud-dark:#5e4129;--st-mud-hi:#c9a985;--puddle:#5e4129;--puddle-hi:#8d6b4b;--radius:20px;color-scheme:light}
+:root{--snow:#fbfdff;--groove:#d4e4f1;--shade:#b9d2e8;--spray:#a9c7e0;--pine:#2e8a5f;--pine-dark:#1a5e40;--pine-light:#4fb07f;--trunk:#7a4a2b;--rock:#7f91a3;--ink:#0e2236;--muted:#46607a;--accent:#ff4b3e;--accent-2:#ffc21a;--ice:#1597e5;--card:#ffffff;--edge:#d3e2ee;--cap:#ffffff;--sun:#fff1c2;--flurry:#c3d9ec;--ice-soft:#e8f4fd;--pad-bg:rgba(255,255,255,.72);--scrim:rgba(14,34,54,.28);--danger:#c62f24;--st-snow:#ffffff;--st-ice:#7cc4ea;--st-mud:#a58262;--st-mud-dark:#5e4129;--st-mud-hi:#c9a985;--puddle:#5e4129;--puddle-hi:#8d6b4b;--radius:20px;color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
@@ -74,16 +74,18 @@ button.cta{border:0;font-family:inherit;cursor:pointer}
 #lbView{z-index:5;background:var(--scrim)}
 .lb-link{padding-top:6px}
 .entry{border-top:1px solid var(--edge);margin:4px -22px 12px;padding:14px 22px 0}
-.entry-t{margin:0 0 10px;font-weight:600;font-size:16px}
-.letters{display:flex;justify-content:center;gap:10px;margin-bottom:12px}
-.slot{display:flex;flex-direction:column;align-items:center}
-.arrow{appearance:none;border:0;background:none;color:var(--muted);width:48px;height:36px;display:grid;place-items:center;cursor:pointer;border-radius:10px}
-.arrow:hover{color:var(--ink);background:var(--ice-soft)}
-.arrow svg{width:20px;height:20px}
-.letter{display:grid;place-items:center;width:48px;height:56px;border:2px solid var(--edge);border-radius:12px;font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}
-.letter.sel{border-color:var(--ice)}
+.entry-t{display:block;margin:0 0 4px;font-weight:600;font-size:17px}
+.entry-sub{display:block;margin:0 0 12px;font-size:14px;color:var(--muted)}
+.field{width:100%;font:inherit;font-size:17px;font-weight:600;color:var(--ink);background:var(--card);border:2px solid var(--edge);border-radius:12px;padding:10px 14px;min-height:48px;text-align:center}
+.field:focus{outline:none;border-color:var(--ice)}
+.field[aria-invalid="true"]{border-color:var(--danger)}
+.field-err{margin:6px 0 10px;font-size:14px;color:var(--danger);min-height:20px}
+.who{margin:10px 0 0;font-size:14px;color:var(--muted)}
+.who b{color:var(--ink)}
+.who .link{padding:0 4px;min-height:32px;font-size:14px}
+.rename{margin-top:10px}
 .entry-msg{margin:8px 0 0;font-size:14px;color:var(--muted);min-height:20px}
-.entry-msg.bad{color:var(--accent)}
+.entry-msg.bad{color:var(--danger)}
 button.cta[disabled]{opacity:.6;cursor:default}
 .lb h2{margin:0 0 12px;font-size:28px;line-height:1.1;letter-spacing:-.02em}
 .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--ice-soft);border-radius:12px;padding:4px;margin-bottom:12px}
@@ -144,6 +146,13 @@ button.cta[disabled]{opacity:.6;cursor:default}
       </div>
       <ol class="rows" id="lbRows" aria-live="polite"></ol>
       <p class="lb-msg" id="lbMsg" role="status"></p>
+      <p class="who" id="who"></p>
+      <form class="rename" id="renameForm" hidden novalidate>
+        <label class="entry-sub" for="nick2">Nickname</label>
+        <input class="field" id="nick2" name="nick2" type="text" maxlength="12" autocomplete="nickname" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-describedby="nick2Err">
+        <p class="field-err" id="nick2Err" role="alert"></p>
+        <button type="submit" class="cta" id="renameSave">Save nickname</button>
+      </form>
       <button type="button" class="cta" id="lbClose">Close</button>
     </div>
   </div>
@@ -153,12 +162,14 @@ button.cta[disabled]{opacity:.6;cursor:default}
       <div class="lbl">Wiped out</div>
       <div class="big" id="finalScore">0</div>
       <div class="row"><span>Distance <b id="finalDist">0 m</b></span><span>Flakes <b id="finalFlakes">0</b></span><span>Best <b id="finalBest">0</b></span></div>
-      <div class="entry" id="entry" hidden>
-        <p class="entry-t">Top 10! Enter your name</p>
-        <div class="letters"><div class="slot"><button type="button" class="arrow" data-slot="0" data-d="1" aria-label="Letter 1: next"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 12l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><output class="letter" id="letter0" aria-label="Letter 1">A</output><button type="button" class="arrow" data-slot="0" data-d="-1" aria-label="Letter 1: previous"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div class="slot"><button type="button" class="arrow" data-slot="1" data-d="1" aria-label="Letter 2: next"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 12l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><output class="letter" id="letter1" aria-label="Letter 2">A</output><button type="button" class="arrow" data-slot="1" data-d="-1" aria-label="Letter 2: previous"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div class="slot"><button type="button" class="arrow" data-slot="2" data-d="1" aria-label="Letter 3: next"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 12l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><output class="letter" id="letter2" aria-label="Letter 3">A</output><button type="button" class="arrow" data-slot="2" data-d="-1" aria-label="Letter 3: previous"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
-        <button type="button" class="cta" id="saveBtn">Save score</button>
-        <div><button type="button" class="link" id="skipBtn">Skip</button></div>
-      </div>
+      <form class="entry" id="entry" hidden novalidate>
+        <label class="entry-t" for="nick">Join the leaderboard</label>
+        <span class="entry-sub">Pick a nickname. You only do this once.</span>
+        <input class="field" id="nick" name="nick" type="text" maxlength="12" autocomplete="nickname" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Your nickname" aria-describedby="nickErr">
+        <p class="field-err" id="nickErr" role="alert"></p>
+        <button type="submit" class="cta" id="saveBtn">Save</button>
+        <div><button type="button" class="link" id="skipBtn">Not now</button></div>
+      </form>
       <p class="entry-msg" id="entryMsg" role="status"></p>
       <div id="afterRun">
         <button type="button" class="cta" id="againBtn"><span class="finger" aria-hidden="true"></span>Ride again</button>
@@ -196,12 +207,14 @@ function loadBest() { try { best = parseInt(localStorage.getItem(bestKey()) || '
 loadBest();
 const bestText = () => 'Best on ' + STAGES[stageKey].name + ' ' + best;
 
-/* ---------- leaderboard (Firebase Firestore over REST, no SDK) ---------- */
-/* The web apiKey is a public identifier, not a secret. Access is limited by app/firestore.rules. */
+/* ---------- leaderboard (Firebase over REST, no SDK) ---------- */
+/* The web apiKey is a public identifier, not a secret. Access is limited by app/firebase/firestore.rules:
+   each player has one spot per stage, keyed by an anonymous sign-in id, and its score can only go up. */
 const LB_CONFIG = { projectId: 'winter-games-dau-3195', apiKey: 'AIzaSyBSIXEJbvEXdVJIeRxKngfG5JW6AedjtJk' };
 const LB_ON = !!(LB_CONFIG.projectId && LB_CONFIG.apiKey);
-const LB_PENDING = 'powder2-lb-pending', LB_MINE = 'powder2-lb-mine';
-const lbUrl = (stage, extra) => 'https://firestore.googleapis.com/v1/projects/' + encodeURIComponent(LB_CONFIG.projectId) + '/databases/(default)/documents/boards/pr2-' + stage + '/scores?' + extra + '&key=' + encodeURIComponent(LB_CONFIG.apiKey);
+const LB_QUEUE = 'powder2-lb-queue', LB_BEST = 'powder2-lb-best', LB_AUTH = 'powder2-auth';
+const KEYQ = 'key=' + encodeURIComponent(LB_CONFIG.apiKey);
+const scoresUrl = (stage, rest) => 'https://firestore.googleapis.com/v1/projects/' + encodeURIComponent(LB_CONFIG.projectId) + '/databases/(default)/documents/boards/pr2-' + stage + '/scores' + rest;
 const store = { get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage blocked */ } } };
 async function lbFetch(url, opts, tries = 3) {
   for (let i = 0; ; i++) {
@@ -212,7 +225,7 @@ async function lbFetch(url, opts, tries = 3) {
       const body = await res.json().catch(() => ({}));
       if (res.ok) return body;
       const err = new Error((body.error && body.error.message) || 'HTTP ' + res.status);
-      err.status = res.status; err.code = body.error && body.error.status;
+      err.status = res.status;
       throw err;
     } catch (e) {
       clearTimeout(timer);
@@ -222,66 +235,110 @@ async function lbFetch(url, opts, tries = 3) {
     await new Promise(r => setTimeout(r, 500 * 2 ** i));
   }
 }
+/* Nickname rules, same as the server rules. */
+const NICK_RE = /^[A-Za-z0-9][A-Za-z0-9 _.-]*[A-Za-z0-9]$/;
+const NICK_BAD = /(fuck|shit|cunt|nigg|fag|bitch|dick|cock|pussy|nazi|hitler|rape|porn|whore|slut)/i;
+const cleanNick = v => v.trim().replace(/\s+/g, ' ');
+function nickError(v) {
+  if (v.length < 2) return 'Use at least 2 characters.';
+  if (v.length > 12) return 'Use 12 characters or fewer.';
+  if (!NICK_RE.test(v)) return 'Use letters, numbers, spaces, _ . or -. Start and end with a letter or number.';
+  if (NICK_BAD.test(v)) return 'That nickname is not allowed. Try another.';
+  return '';
+}
+let nick = String(store.get('powder2-nick', ''));
+/* Anonymous player id: created once per phone, refreshed when it expires. */
+async function lbAuth() {
+  let a = store.get(LB_AUTH, null);
+  if (a && a.exp > Date.now() + 60000) return a;
+  if (a && a.refresh) {
+    try {
+      const b = await lbFetch('https://securetoken.googleapis.com/v1/token?' + KEYQ, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(a.refresh) });
+      a = { uid: b.user_id, id: b.id_token, refresh: b.refresh_token, exp: Date.now() + Number(b.expires_in) * 1000 };
+      store.set(LB_AUTH, a);
+      return a;
+    } catch (e) { if (!e.status || e.status >= 500) throw e; /* id was revoked: make a new one below */ }
+  }
+  const b = await lbFetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?' + KEYQ, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"returnSecureToken":true}' });
+  a = { uid: b.localId, id: b.idToken, refresh: b.refreshToken, exp: Date.now() + Number(b.expiresIn) * 1000 };
+  store.set(LB_AUTH, a);
+  return a;
+}
 async function lbRead(stage) {
-  const body = await lbFetch(lbUrl(stage, 'orderBy=score%20desc&pageSize=10'));
+  const body = await lbFetch(scoresUrl(stage, '?orderBy=score%20desc&pageSize=10&' + KEYQ));
   const rows = (body.documents || []).map(d => ({ id: d.name.split('/').pop(), name: String(d.fields.name.stringValue), score: parseInt(d.fields.score.integerValue, 10) || 0 }));
   store.set('powder2-lb-' + stage, rows);
   return rows;
 }
-async function lbSend(e) {
-  const fields = { name: { stringValue: e.name }, score: { integerValue: String(e.score) }, dist: { integerValue: String(e.dist) }, rider: { stringValue: e.rider }, ts: { timestampValue: e.ts } };
-  try { await lbFetch(lbUrl(e.stage, 'documentId=' + encodeURIComponent(e.id)), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fields }) }); }
-  catch (err) { if (err.status !== 409) throw err; } /* 409 = already saved, so a retry is safe */
+/* Remember a new personal best for this stage and queue it for upload. */
+function queueBest(stage, score) {
+  const bests = store.get(LB_BEST, {});
+  if (bests[stage] && score <= bests[stage].score) return false;
+  const e = { score, dist: S.dist, rider: riderKey, ts: new Date().toISOString() };
+  bests[stage] = e; store.set(LB_BEST, bests);
+  const q = store.get(LB_QUEUE, {}); q[stage] = e; store.set(LB_QUEUE, q);
+  return true;
 }
-/* Sends every saved-but-unsent score. Network errors keep it queued; a rejected score is dropped. */
+/* Upload queued bests under the current nickname. Network errors keep them queued. */
 async function lbFlush() {
-  if (!LB_ON) return 'off';
+  if (!LB_ON || !nick) return 'later';
+  const q = store.get(LB_QUEUE, {}), stages = Object.keys(q);
+  if (!stages.length) return 'sent';
+  let auth;
+  try { auth = await lbAuth(); } catch (e) { return 'queued'; }
   let result = 'sent';
-  for (const e of store.get(LB_PENDING, [])) {
-    try { await lbSend(e); }
-    catch (err) {
-      if (err.status && err.status < 500 && err.status !== 429) { console.warn('Leaderboard rejected a score:', err.message); result = 'rejected'; }
+  for (const stage of stages) {
+    const e = q[stage];
+    const fields = { name: { stringValue: nick }, score: { integerValue: String(e.score) }, dist: { integerValue: String(e.dist) }, rider: { stringValue: e.rider }, ts: { timestampValue: e.ts } };
+    try {
+      await lbFetch(scoresUrl(stage, '/' + encodeURIComponent(auth.uid) + '?' + KEYQ), { method: 'PATCH', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + auth.id }, body: JSON.stringify({ fields }) });
+    } catch (err) {
+      if (err.status && err.status < 500 && err.status !== 429) { console.warn('Leaderboard did not accept a score:', err.message); result = 'rejected'; }
       else { result = 'queued'; continue; }
     }
-    store.set(LB_PENDING, store.get(LB_PENDING, []).filter(x => x.id !== e.id));
+    const now = store.get(LB_QUEUE, {});
+    if (now[stage] && now[stage].ts === e.ts) { delete now[stage]; store.set(LB_QUEUE, now); }
   }
   return result;
 }
-const newId = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)).replace(/-/g, '');
-const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-let initials = (store.get('powder2-initials', 'AAA') + '').replace(/[^A-Z]/g, '').padEnd(3, 'A').slice(0, 3).split('');
-let slotSel = 0, entryOpen = false, lbOpen = false, lbTab = 'snow', overToken = 0;
-function drawLetters() { for (let i = 0; i < 3; i++) { const el = $('letter' + i); el.textContent = initials[i]; el.classList.toggle('sel', i === slotSel); } }
-function bumpLetter(i, d) { slotSel = i; initials[i] = LETTERS[(LETTERS.indexOf(initials[i]) + d + 26) % 26]; drawLetters(); }
-function setEntry(open) { entryOpen = open; $('entry').hidden = !open; $('afterRun').hidden = open; if (open) { slotSel = 0; drawLetters(); } }
-function entryMsg(text, bad) { const m = $('entryMsg'); m.textContent = text; m.classList.toggle('bad', !!bad); }
-async function lbAfterRun() {
-  const token = ++overToken, stage = stageKey, score = S.score;
-  if (!LB_ON || score <= 0) return;
-  let rows;
-  try { rows = await lbRead(stage); } catch (e) { rows = store.get('powder2-lb-' + stage, null); }
-  if (token !== overToken || S.state !== 'over') return;
-  const qualifies = !rows || rows.length < 10 || score > rows[rows.length - 1].score;
-  if (qualifies) setEntry(true);
+let entryOpen = false, lbOpen = false, lbTab = 'snow', overToken = 0;
+function setEntry(open) {
+  entryOpen = open; $('entry').hidden = !open; $('afterRun').hidden = open;
+  if (open) { $('nick').value = ''; $('nickErr').textContent = ''; $('nick').removeAttribute('aria-invalid'); }
 }
-async function lbSave() {
-  const name = initials.join('');
-  store.set('powder2-initials', name);
-  const e = { id: newId(), stage: stageKey, name, score: S.score, dist: S.dist, rider: riderKey, ts: new Date().toISOString() };
-  store.set(LB_PENDING, store.get(LB_PENDING, []).concat([e]));
-  store.set(LB_MINE, store.get(LB_MINE, []).concat([e.id]).slice(-50));
+function entryMsg(text, bad) { const m = $('entryMsg'); m.textContent = text; m.classList.toggle('bad', !!bad); }
+function resultMsg(r, first) {
+  if (r === 'sent') entryMsg(first ? 'You are on the leaderboard as ' + nick + '.' : 'New best saved to the leaderboard.');
+  else if (r === 'queued') entryMsg('New best saved on this phone. It uploads when you are online.');
+  else if (r === 'rejected') entryMsg('The leaderboard did not accept this score.', true);
+}
+async function lbAfterRun() {
+  const token = ++overToken;
+  if (!LB_ON || S.score <= 0 || !queueBest(stageKey, S.score)) return;
+  if (!nick) { if (!store.get('powder2-nick-skip', false)) setEntry(true); return; }
+  entryMsg('Saving your new best...');
+  const r = await lbFlush();
+  if (token === overToken) resultMsg(r, false);
+}
+function takeNick(input, errEl) {
+  const v = cleanNick(input.value), err = nickError(v);
+  errEl.textContent = err; input.setAttribute('aria-invalid', String(!!err));
+  if (err) { input.focus(); return false; }
+  nick = v; store.set('powder2-nick', v); store.set('powder2-nick-skip', false);
+  return true;
+}
+async function onEntrySubmit(ev) {
+  ev.preventDefault();
+  if (!takeNick($('nick'), $('nickErr'))) return;
   const btn = $('saveBtn'); btn.disabled = true; btn.textContent = 'Saving...';
-  const result = await lbFlush();
-  btn.disabled = false; btn.textContent = 'Save score';
-  setEntry(false);
-  if (result === 'sent') entryMsg('Saved to the leaderboard as ' + name + '.');
-  else if (result === 'queued') entryMsg('Saved on this phone. It uploads next time you are online.');
-  else entryMsg('This score could not be saved. Try another name.', true);
+  const r = await lbFlush();
+  btn.disabled = false; btn.textContent = 'Save';
+  setEntry(false); resultMsg(r, true);
 }
 function lbRender(rows) {
-  const list = $('lbRows'), mine = store.get(LB_MINE, []);
+  const list = $('lbRows'), me = (store.get(LB_AUTH, null) || {}).uid;
   list.replaceChildren(...rows.map((r, i) => {
-    const li = document.createElement('li'); if (mine.includes(r.id)) li.className = 'me';
+    const li = document.createElement('li'); if (me && r.id === me) li.className = 'me';
     for (const [cls, text] of [['rk', String(i + 1)], ['nm', r.name], ['sc', String(r.score)]]) { const sp = document.createElement('span'); sp.className = cls; sp.textContent = text; li.append(sp); }
     return li;
   }));
@@ -291,7 +348,7 @@ async function lbShow(stage) {
   document.querySelectorAll('[data-board]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.board === stage)));
   const cached = store.get('powder2-lb-' + stage, null), msg = $('lbMsg');
   if (cached) lbRender(cached);
-  else { const list = $('lbRows'); list.replaceChildren(...Array.from({ length: 6 }, () => { const li = document.createElement('li'); li.className = 'sk'; li.innerHTML = '<span></span><span></span><span></span>'; return li; })); }
+  else { $('lbRows').replaceChildren(...Array.from({ length: 6 }, () => { const li = document.createElement('li'); li.className = 'sk'; li.innerHTML = '<span></span><span></span><span></span>'; return li; })); }
   msg.textContent = cached ? 'Updating...' : 'Loading...';
   try {
     const rows = await lbRead(stage);
@@ -303,7 +360,30 @@ async function lbShow(stage) {
     msg.textContent = cached ? 'Offline. Showing the last saved board.' : 'Could not load scores. Check your connection and try again.';
   }
 }
-function openLb() { lbOpen = true; show('lb', true); lbShow(stageKey); }
+function renderWho() {
+  const w = $('who'), btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'link';
+  w.replaceChildren();
+  if (nick) { const b = document.createElement('b'); b.textContent = nick; w.append('Playing as ', b, ' '); btn.textContent = 'Change'; }
+  else { w.append('Not on the board yet. '); btn.textContent = 'Set nickname'; }
+  btn.addEventListener('click', () => { $('renameForm').hidden = false; $('nick2').value = nick; $('nick2Err').textContent = ''; $('nick2').focus(); });
+  w.append(btn);
+}
+async function onRenameSubmit(ev) {
+  ev.preventDefault();
+  if (!takeNick($('nick2'), $('nick2Err'))) return;
+  /* Re-send each personal best so every spot shows the new name. */
+  const bests = store.get(LB_BEST, {}), q = store.get(LB_QUEUE, {});
+  for (const st of Object.keys(bests)) if (!q[st]) q[st] = Object.assign({}, bests[st], { ts: new Date().toISOString() });
+  store.set(LB_QUEUE, q);
+  const btn = $('renameSave'); btn.disabled = true; btn.textContent = 'Saving...';
+  const r = await lbFlush();
+  btn.disabled = false; btn.textContent = 'Save nickname';
+  $('renameForm').hidden = true; renderWho();
+  $('lbMsg').textContent = r === 'queued' ? 'Saved on this phone. It uploads when you are online.' : r === 'rejected' ? 'That nickname was not accepted. Try another.' : '';
+  lbShow(lbTab);
+}
+function openLb() { lbOpen = true; renderWho(); $('renameForm').hidden = true; show('lb', true); lbShow(stageKey); }
 function closeLb() { lbOpen = false; show('lb', false); }
 const RIDERS = { board: { turn: 4.5, speed: 1 }, ski: { turn: 7.5, speed: 0.95 }, sled: { turn: 3.2, speed: 1.12 } };
 let riderKey = 'board';
@@ -797,6 +877,7 @@ function start(data) {
   pickStage(stageKey);
   pickRider(riderKey);
   window.addEventListener('keydown', e => {
+    if (e.target.closest && e.target.closest('input, form')) return;
     if ((e.code === 'Space' || e.code === 'Enter') && e.target.closest && e.target.closest('button')) return;
     if (S.state === 'ready' && (e.code === 'ArrowUp' || e.code === 'ArrowDown')) {
       e.preventDefault(); const ks = Object.keys(STAGES);
@@ -812,18 +893,13 @@ function start(data) {
       if (S.air > 0 && !e.repeat) act(side);
       return;
     }
-    if (entryOpen) {
-      if (/^Key[A-Z]$/.test(e.code)) { initials[slotSel] = e.code.slice(3); slotSel = Math.min(2, slotSel + 1); drawLetters(); }
-      else if (e.code === 'Backspace') { slotSel = Math.max(0, slotSel - 1); drawLetters(); }
-      return;
-    }
+    if (entryOpen) return;
     if (lbOpen) { if (e.code === 'Escape') closeLb(); return; }
     if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); act(1); } });
   $('againBtn').addEventListener('click', () => act(1));
-  document.querySelectorAll('.arrow').forEach(b => b.addEventListener('click', () => bumpLetter(+b.dataset.slot, +b.dataset.d)));
-  for (let i = 0; i < 3; i++) $('letter' + i).addEventListener('click', () => { slotSel = i; drawLetters(); });
-  $('saveBtn').addEventListener('click', lbSave);
-  $('skipBtn').addEventListener('click', () => { setEntry(false); entryMsg(''); });
+  $('entry').addEventListener('submit', onEntrySubmit);
+  $('renameForm').addEventListener('submit', onRenameSubmit);
+  $('skipBtn').addEventListener('click', () => { store.set('powder2-nick-skip', true); setEntry(false); entryMsg('No problem. You can set a nickname on the Leaderboard screen.'); });
   document.querySelectorAll('[data-lb-open]').forEach(b => { b.hidden = !LB_ON; b.addEventListener('click', openLb); });
   document.querySelectorAll('[data-board]').forEach(b => b.addEventListener('click', () => lbShow(b.dataset.board)));
   $('lbClose').addEventListener('click', closeLb);
