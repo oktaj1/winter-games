@@ -1,7 +1,7 @@
 /* Winter Games offline support.
    build.py fills in VERSION and FILES. A new VERSION makes phones fetch the new files once. */
-const VERSION = '1f2f3ce35f1b';
-const FILES = ["./", "icon-180.png", "icon-192.png", "icon-512.png", "img/powder-run-2.jpg", "img/powder-run-3d.jpg", "img/powder-run.jpg", "img/snow-fort.jpg", "index.html", "manifest.webmanifest", "powder-run-2/", "powder-run-3d/", "powder-run/", "snow-fort/", "vendor/three.min.js"];
+const VERSION = '9f7457db6e1f';
+const FILES = ["./", "icon-180.png", "icon-192.png", "icon-512.png", "img/neon-rush.jpg", "img/powder-run-2.jpg", "img/powder-run-3d.jpg", "img/powder-run.jpg", "img/snow-fort.jpg", "index.html", "manifest.webmanifest", "neon-rush/", "powder-run-2/", "powder-run-3d/", "powder-run/", "snow-fort/", "vendor/three.min.js"];
 const CACHE = 'winter-games-' + VERSION;
 const FONT_CACHE = 'winter-games-fonts';
 

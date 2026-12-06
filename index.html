@@ -43,13 +43,17 @@ main{max-width:1000px;margin:-48px auto 0;padding:0 max(5vw,16px,env(safe-area-i
 <body>
 <header class="top">
   <h1>Winter Games</h1>
-  <p>Four snowy games for your phone.</p>
+  <p>Five games for your phone.</p>
 </header>
 <main>
   <div class="install" id="install" hidden>
     <svg viewBox="0 0 28 28" aria-hidden="true"><rect x="5" y="10" width="18" height="15" rx="3" fill="none" stroke="#3f97e6" stroke-width="2"/><path d="M14 3v14M9 8l5-5 5 5" fill="none" stroke="#3f97e6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <span>To install: tap <b>Share</b> in Safari, then <b>Add to Home Screen</b>.</span>
   </div>
+  <a class="game" href="neon-rush/">
+    <img src="img/neon-rush.jpg" alt="Neon cars racing through a night city with glowing road edges" width="640" height="400">
+    <div class="info"><h2>Neon Rush</h2><span class="play">Play</span><p>Night city racing with friends. Hold a side to steer, grab items, hit rivals.</p><span class="best" data-key="neon-best" data-fmt="time"></span></div>
+  </a>
   <a class="game" href="powder-run-2/">
     <img src="img/powder-run-2.jpg" alt="Snowboarder heading straight down a sunny slope seen from above" width="640" height="400">
     <div class="info"><h2>Powder Run 2</h2><span class="play">Play</span><p>Two thumbs. Hold a side to steer, both to tuck. Ramps and spins.</p><span class="best" data-key="powder2-best"></span></div>
@@ -72,7 +76,8 @@ main{max-width:1000px;margin:-48px auto 0;padding:0 max(5vw,16px,env(safe-area-i
   document.querySelectorAll('.best').forEach(el => {
     let v = 0;
     try { v = parseInt(localStorage.getItem(el.dataset.key) || '0', 10) || 0; } catch (e) { v = 0; }
-    el.textContent = v ? 'Best ' + v : 'Not played yet';
+    if (v && el.dataset.fmt === 'time') { const t = Math.round(v / 100); el.textContent = 'Best ' + Math.floor(t / 600) + ':' + String(Math.floor(t / 10) % 60).padStart(2, '0') + '.' + (t % 10); }
+    else el.textContent = v ? 'Best ' + v : 'Not played yet';
   });
   const standalone = window.navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
