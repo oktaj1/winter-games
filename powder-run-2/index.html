@@ -21,7 +21,7 @@
    COLOUR fresh white snow, cool blue sun shadows, pine green, scarlet jacket, yellow board, ice blue flakes
    TYPE Fredoka for title, score and text
    LAYOUT canvas fills the screen; score top left, flakes top right; one card in the middle at rest */
-:root{--snow:#fbfdff;--groove:#d4e4f1;--shade:#b9d2e8;--spray:#a9c7e0;--pine:#2e8a5f;--pine-dark:#1a5e40;--pine-light:#4fb07f;--trunk:#7a4a2b;--rock:#7f91a3;--ink:#0e2236;--muted:#46607a;--accent:#ff4b3e;--accent-2:#ffc21a;--ice:#1597e5;--card:#ffffff;--edge:#d3e2ee;--cap:#ffffff;--sun:#fff1c2;--flurry:#c3d9ec;--ice-soft:#e8f4fd;--pad-bg:rgba(255,255,255,.72);--scrim:rgba(14,34,54,.28);--danger:#c62f24;--st-snow:#ffffff;--st-ice:#7cc4ea;--st-mud:#a58262;--st-mud-dark:#5e4129;--st-mud-hi:#c9a985;--puddle:#5e4129;--puddle-hi:#8d6b4b;--coin-edge:#a86b00;--radius:20px;color-scheme:light}
+:root{--snow:#fbfdff;--groove:#d4e4f1;--shade:#b9d2e8;--spray:#a9c7e0;--pine:#2e8a5f;--pine-dark:#1a5e40;--pine-light:#4fb07f;--trunk:#7a4a2b;--rock:#7f91a3;--ink:#0e2236;--muted:#46607a;--accent:#ff4b3e;--accent-2:#ffc21a;--ice:#1597e5;--card:#ffffff;--edge:#d3e2ee;--cap:#ffffff;--sun:#fff1c2;--flurry:#c3d9ec;--ice-soft:#e8f4fd;--pad-bg:rgba(255,255,255,.72);--scrim:rgba(14,34,54,.28);--danger:#c62f24;--pw-x2:#8e4ec6;--st-snow:#ffffff;--st-ice:#7cc4ea;--st-mud:#a58262;--st-mud-dark:#5e4129;--st-mud-hi:#c9a985;--puddle:#5e4129;--puddle-hi:#8d6b4b;--coin-edge:#a86b00;--radius:20px;color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
@@ -75,6 +75,39 @@ button.cta{border:0;font-family:inherit;cursor:pointer}
 .stages .rider small{width:100%}
 #lbView{z-index:5;background:var(--scrim)}
 .lb-link{padding-top:6px}
+#shopView,#missionsView{z-index:6;background:var(--scrim)}
+.metarow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-6px 0 10px}
+.wallet{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums}
+.coin-ic{width:20px;height:20px;flex:none}
+.metabtns{display:flex;gap:6px}
+.btn3{appearance:none;font:inherit;font-size:14px;font-weight:600;color:var(--ink);background:var(--ice-soft);border:0;border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer;font-variant-numeric:tabular-nums}
+.btn3:hover{background:var(--edge)}
+.btn3:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
+.earned{margin:-8px 0 14px;font-size:15px;color:var(--muted);display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap}
+.earned b{color:var(--ink)}
+.pws{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}
+.pw{font-size:13px;font-weight:700;color:#fff;border-radius:999px;padding:2px 8px;font-variant-numeric:tabular-nums}
+.pw.magnet{background:var(--accent)}.pw.shield{background:var(--ice)}.pw.boost{background:var(--coin-edge)}.pw.x2{background:var(--pw-x2)}
+.shopgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.item{appearance:none;font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--edge);border-radius:14px;padding:10px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;min-height:44px}
+.item.sel{border-color:var(--ice);background:var(--ice-soft)}
+.item:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
+.swatch{width:34px;height:34px;border-radius:50%;border:2px solid var(--edge)}
+.swatch.rainbow{background:conic-gradient(#ff4b3e,#ffc21a,#2fa36b,#2ec4e6,#8e4ec6,#ff4b3e)}
+.swatch.trail-none{background:var(--groove)}.swatch.trail-sparkle{background:radial-gradient(circle,#fff6c2 20%,var(--ice) 75%)}.swatch.trail-fire{background:radial-gradient(circle,#ffc21a 15%,#ff4b3e 80%)}.swatch.trail-rainbow{background:conic-gradient(#ff4b3e,#ffc21a,#2fa36b,#2ec4e6,#8e4ec6,#ff4b3e)}
+.item b{font-size:14px;font-weight:600}
+.item small{font-size:13px;color:var(--muted);display:inline-flex;align-items:center;gap:3px;font-variant-numeric:tabular-nums}
+.item small .coin-ic{width:14px;height:14px}
+.mlist{list-style:none;margin:0 0 12px;padding:0;text-align:left;display:grid;gap:10px}
+.mlist li{border:1px solid var(--edge);border-radius:12px;padding:10px 12px}
+.mlist li.done{background:var(--ice-soft);border-color:var(--ice)}
+.mtop{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.mtop span{font-weight:600;font-size:15px}
+.mtop small{font-size:13px;color:var(--muted);display:inline-flex;align-items:center;gap:3px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mbar{height:8px;border-radius:4px;background:var(--edge);margin-top:8px;overflow:hidden}
+.mbar i{display:block;height:100%;background:var(--ice);border-radius:4px;transition:width 300ms ease}
+.mprog{font-size:13px;color:var(--muted);margin-top:4px;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){.mbar i{transition:none}}
 #raceView{z-index:6;background:var(--scrim)}
 .btn2{appearance:none;font:inherit;font-weight:600;font-size:16px;color:var(--ink);background:var(--card);border:2px solid var(--edge);border-radius:999px;padding:10px 20px;min-height:44px;cursor:pointer;margin-top:10px}
 .btn2:hover{border-color:var(--ice)}
@@ -130,16 +163,17 @@ button.cta[disabled]{opacity:.6;cursor:default}
 <div id="stage" role="application" aria-label="Powder Run 2. Hold the left or right side of the screen to steer, both to tuck. Arrow keys also steer.">
   <canvas id="game"></canvas>
   <div class="hud" id="hud" hidden>
-    <div class="stat"><span class="lbl">Score</span><span class="val" id="score">0</span></div>
+    <div class="stat"><span class="lbl">Score</span><span class="val" id="score">0</span><div class="pws" id="pws"></div></div>
     <div class="racepos" id="racePos" hidden></div>
     <div class="stat r"><span class="lbl" id="collectLbl">Flakes</span><span class="val sm"><span class="chip" id="combo" hidden>x2</span><span id="flakes">0</span></span></div>
   </div>
   <div class="pads" id="pads" hidden><div class="pad" id="padL"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M16 5l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="pad" id="padR"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M10 5l8 8-8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
   <div class="overlay" id="startView">
     <div class="card">
+      <div class="metarow"><span class="wallet" aria-label="Your coins"><svg class="coin-ic" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="var(--accent-2)" stroke="var(--coin-edge)" stroke-width="1.6"/><circle cx="10" cy="10" r="5" fill="none" stroke="var(--coin-edge)" stroke-width="1.2"/></svg><b id="walletVal">0</b></span><span class="metabtns"><button type="button" class="btn3" id="missionsBtn">Missions <span id="missionsCount">0/3</span></button><button type="button" class="btn3" id="shopBtn">Shop</button></span></div>
       <h1>Powder Run 2</h1>
       <div class="by">by DAU</div>
-      <p class="sub">Hold left or right to steer. Hold both to tuck for speed. Tap in the air to spin.</p>
+      <p class="sub">Hold a side to steer, both to tuck. Tap in the air to spin. Grab power-ups!</p>
       <div class="pick-lbl" id="rideLbl">Ride</div>
       <div class="riders" role="group" aria-labelledby="rideLbl">
         <button type="button" class="rider" data-rider="board" aria-pressed="true"><svg viewBox="0 0 44 44" aria-hidden="true"><rect x="17" y="3" width="10" height="38" rx="5" fill="var(--accent-2)" stroke="var(--ink)" stroke-width="1.5"/><path d="M8 20l28 4" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/><ellipse cx="22" cy="22" rx="7" ry="9" fill="var(--accent)"/><circle cx="23" cy="22" r="4.5" fill="var(--ink)"/></svg><b>Snowboard</b><small>Drifty</small></button>
@@ -212,6 +246,28 @@ button.cta[disabled]{opacity:.6;cursor:default}
       <button type="button" class="link" id="raceLeave">Close</button>
     </div>
   </div>
+  <div class="overlay off" id="shopView" hidden>
+    <div class="card" role="dialog" aria-labelledby="shopTitle">
+      <div class="metarow"><h2 id="shopTitle" style="margin:0;font-size:28px;letter-spacing:-.02em">Shop</h2><span class="wallet" aria-label="Your coins"><svg class="coin-ic" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="var(--accent-2)" stroke="var(--coin-edge)" stroke-width="1.6"/><circle cx="10" cy="10" r="5" fill="none" stroke="var(--coin-edge)" stroke-width="1.2"/></svg><b id="shopWallet">0</b></span></div>
+      <div class="tabs" role="tablist" aria-label="Shop sections">
+        <button type="button" class="tab" role="tab" data-shop="jacket" aria-selected="true">Jacket</button>
+        <button type="button" class="tab" role="tab" data-shop="gear" aria-selected="false">Gear</button>
+        <button type="button" class="tab" role="tab" data-shop="trail" aria-selected="false">Trail</button>
+      </div>
+      <div class="shopgrid" id="shopGrid"></div>
+      <button type="button" class="cta" id="buyBtn" hidden>Buy</button>
+      <p class="lb-msg" id="shopMsg" role="status"></p>
+      <button type="button" class="link" id="shopClose">Close</button>
+    </div>
+  </div>
+  <div class="overlay off" id="missionsView" hidden>
+    <div class="card" role="dialog" aria-labelledby="missionsTitle">
+      <h2 id="missionsTitle" style="margin:0 0 4px;font-size:28px;letter-spacing:-.02em">Daily missions</h2>
+      <p class="entry-sub" id="missionsReset"></p>
+      <ol class="mlist" id="missionList"></ol>
+      <button type="button" class="cta" id="missionsClose">Close</button>
+    </div>
+  </div>
   <div class="countdown" id="countdown" hidden aria-live="assertive"></div>
   <div class="overlay off" id="overView" hidden>
     <div class="card">
@@ -219,6 +275,7 @@ button.cta[disabled]{opacity:.6;cursor:default}
       <div class="lbl">Wiped out</div>
       <div class="big" id="finalScore">0</div>
       <div class="row"><span>Distance <b id="finalDist">0 m</b></span><span><span id="finalCollectLbl">Flakes</span> <b id="finalFlakes">0</b></span><span>Best <b id="finalBest">0</b></span></div>
+      <p class="earned" id="earned"></p>
       <form class="entry" id="entry" hidden novalidate>
         <label class="entry-t" for="nick">Join the leaderboard</label>
         <span class="entry-sub">Pick a nickname. You only do this once.</span>
@@ -255,7 +312,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const DECO = { glint: 1, bump: 1 };
 
 const cs = getComputedStyle(document.documentElement);
-function readColors() { ['snow','groove','shade','spray','pine','pine-dark','pine-light','trunk','rock','ink','muted','accent','accent-2','ice','cap','sun','flurry','puddle','puddle-hi'].forEach(n => { C[n] = cs.getPropertyValue('--' + n).trim(); }); }
+function readColors() { ['snow','groove','shade','spray','pine','pine-dark','pine-light','trunk','rock','ink','muted','accent','accent-2','ice','cap','sun','flurry','puddle','puddle-hi','coin-edge','pw-x2'].forEach(n => { C[n] = cs.getPropertyValue('--' + n).trim(); }); }
 readColors();
 
 /* Stages: speed multiplies top speed, grip multiplies how fast you can change direction. */
@@ -446,6 +503,158 @@ async function onRenameSubmit(ev) {
 }
 function openLb() { lbOpen = true; renderWho(); $('renameForm').hidden = true; show('lb', true); lbShow(stageKey); }
 function closeLb() { lbOpen = false; show('lb', false); }
+/* ---------- wallet, shop and daily missions (saved on this phone) ---------- */
+const SHOP = {
+  jacket: [{ id: 'red', name: 'Red', color: '#ff4b3e', price: 0 }, { id: 'blue', name: 'Blue', color: '#2f7fe0', price: 50 }, { id: 'green', name: 'Green', color: '#2fa36b', price: 80 }, { id: 'purple', name: 'Purple', color: '#8e4ec6', price: 120 }, { id: 'black', name: 'Black', color: '#1d2430', price: 150 }, { id: 'gold', name: 'Gold', color: '#e0a400', price: 400 }],
+  gear: [{ id: 'yellow', name: 'Yellow', color: '#ffc21a', price: 0 }, { id: 'orange', name: 'Orange', color: '#ff8a1f', price: 50 }, { id: 'cyan', name: 'Cyan', color: '#2ec4e6', price: 80 }, { id: 'pink', name: 'Pink', color: '#ff6fae', price: 120 }, { id: 'white', name: 'White', color: '#f4f8fc', price: 150 }, { id: 'rainbow', name: 'Rainbow', color: 'rainbow', price: 500 }],
+  trail: [{ id: 'none', name: 'Plain', price: 0 }, { id: 'sparkle', name: 'Sparkle', price: 100 }, { id: 'fire', name: 'Fire', price: 250 }, { id: 'rainbow', name: 'Rainbow', price: 400 }]
+};
+const CATS = ['jacket', 'gear', 'trail'];
+const itemOf = (cat, id) => SHOP[cat].find(i => i.id === id) || SHOP[cat][0];
+let wallet = Math.max(0, Math.floor(Number(store.get('powder2-wallet', 0)) || 0));
+const owned = {}, equip = {};
+{
+  const o = store.get('powder2-owned', {}), e = store.get('powder2-equip', {});
+  for (const c of CATS) {
+    owned[c] = (Array.isArray(o[c]) ? o[c] : []).filter(id => SHOP[c].some(i => i.id === id));
+    if (!owned[c].includes(SHOP[c][0].id)) owned[c].unshift(SHOP[c][0].id);
+    equip[c] = owned[c].includes(e[c]) ? e[c] : SHOP[c][0].id;
+  }
+}
+const saveShop = () => { store.set('powder2-owned', owned); store.set('powder2-equip', equip); };
+const coinSvg = () => document.querySelector('.coin-ic').cloneNode(true);
+function renderWallet() { $('walletVal').textContent = wallet; $('shopWallet').textContent = wallet; }
+function addCoins(n) { if (n <= 0) return; wallet += n; store.set('powder2-wallet', wallet); renderWallet(); }
+/* Rider colors. The drawing functions read P; it is set from the equipped skin (or a friend's skin in races). */
+let P = { jacket: '#ff4b3e', gear: '#ffc21a' };
+function skinPalette(jid, gid) {
+  const g = itemOf('gear', gid);
+  return { jacket: itemOf('jacket', jid).color, gear: g.color === 'rainbow' ? 'hsl(' + Math.round((S.time * 120) % 360) + ' 90% 55%)' : g.color };
+}
+const skinCode = () => equip.jacket + '.' + equip.gear + '.' + equip.trail;
+let shopTab = 'jacket', shopSel = null;
+function openShop() { shopSel = null; renderShop(); $('shopMsg').textContent = ''; show('shop', true); }
+function renderShop() {
+  document.querySelectorAll('[data-shop]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.shop === shopTab)));
+  $('shopGrid').replaceChildren(...SHOP[shopTab].map(it => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'item' + (shopSel === it.id || (!shopSel && equip[shopTab] === it.id) ? ' sel' : '');
+    const sw = document.createElement('span'); sw.className = 'swatch';
+    if (shopTab === 'trail') sw.classList.add('trail-' + it.id); else if (it.color === 'rainbow') sw.classList.add('rainbow'); else sw.style.background = it.color;
+    const nm = document.createElement('b'); nm.textContent = it.name;
+    const st = document.createElement('small');
+    if (equip[shopTab] === it.id) st.textContent = 'Wearing';
+    else if (owned[shopTab].includes(it.id)) st.textContent = 'Owned';
+    else { st.append(coinSvg(), String(it.price)); }
+    b.append(sw, nm, st);
+    b.setAttribute('aria-label', it.name + ', ' + st.textContent);
+    b.addEventListener('click', () => {
+      if (owned[shopTab].includes(it.id)) { equip[shopTab] = it.id; saveShop(); shopSel = null; $('shopMsg').textContent = it.name + ' equipped.'; afterSkinChange(); }
+      else shopSel = it.id;
+      renderShop();
+    });
+    return b;
+  }));
+  const buy = $('buyBtn'), it = shopSel && itemOf(shopTab, shopSel);
+  buy.hidden = !it;
+  if (it) {
+    const short = it.price - wallet;
+    buy.disabled = short > 0;
+    buy.textContent = short > 0 ? 'Need ' + short + ' more coins' : 'Buy ' + it.name + ' for ' + it.price;
+  }
+}
+function buySelected() {
+  const it = shopSel && itemOf(shopTab, shopSel);
+  if (!it || owned[shopTab].includes(it.id) || wallet < it.price) return;
+  wallet -= it.price; store.set('powder2-wallet', wallet);
+  owned[shopTab].push(it.id); equip[shopTab] = it.id; saveShop();
+  shopSel = null; renderWallet(); renderShop(); afterSkinChange();
+  $('shopMsg').textContent = it.name + ' bought and equipped.'; tone(880, 0.2, 'sine', 0.05, true);
+}
+function afterSkinChange() { if (R.code) rtQuick({ skin: skinCode(), t: SV }); }
+
+const MISSION_POOL = [
+  { id: 'grab15', text: 'Grab 15 snowflakes or coins in one run', stat: 'flakes', kind: 'run', goal: 15, reward: 20 },
+  { id: 'grab30', text: 'Grab 30 snowflakes or coins in one run', stat: 'flakes', kind: 'run', goal: 30, reward: 40 },
+  { id: 'dist600', text: 'Ride 600 m in one run', stat: 'dist', kind: 'run', goal: 600, reward: 25 },
+  { id: 'dist1200', text: 'Ride 1200 m in one run', stat: 'dist', kind: 'run', goal: 1200, reward: 50 },
+  { id: 'spins3', text: 'Land 3 spins today', stat: 'spins', kind: 'day', goal: 3, reward: 25 },
+  { id: 'spin720', text: 'Land a 720 in one jump', stat: 'bestSpin', kind: 'run', goal: 2, reward: 40 },
+  { id: 'ramps5', text: 'Hit 5 ramps today', stat: 'ramps', kind: 'day', goal: 5, reward: 25 },
+  { id: 'close5', text: 'Skim past 5 trees in one run', stat: 'closes', kind: 'run', goal: 5, reward: 25 },
+  { id: 'close20', text: 'Skim past 20 trees today', stat: 'closes', kind: 'day', goal: 20, reward: 35 },
+  { id: 'runs5', text: 'Play 5 runs today', stat: 'runs', kind: 'day', goal: 5, reward: 20 },
+  { id: 'power4', text: 'Grab 4 power-ups today', stat: 'powers', kind: 'day', goal: 4, reward: 30 },
+  { id: 'ice500', text: 'Ride 500 m on Ice', stat: 'dist', kind: 'run', goal: 500, reward: 35, stage: 'ice' },
+  { id: 'mud400', text: 'Ride 400 m on Mud', stat: 'dist', kind: 'run', goal: 400, reward: 35, stage: 'mud' }
+];
+const todayKey = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+let missions = null;
+function loadMissions() {
+  const day = todayKey(), saved = store.get('powder2-missions', null);
+  if (saved && saved.date === day && Array.isArray(saved.items) && saved.items.every(i => MISSION_POOL.some(m => m.id === i.id))) { missions = saved; return; }
+  /* pick 3 different missions from the date, at most one stage-specific */
+  let h = 0; for (const ch of day) h = (h * 31 + ch.charCodeAt(0)) % 2147483647;
+  const pick = [], pool = MISSION_POOL.slice();
+  while (pick.length < 3 && pool.length) {
+    h = (h * 16807 + 11) % 2147483647;
+    const m = pool.splice(h % pool.length, 1)[0];
+    if (m.stage && pick.some(p => p.stage)) continue;
+    if (pick.some(p => p.stat === m.stat && p.kind === m.kind)) continue;
+    pick.push(m);
+  }
+  missions = { date: day, items: pick.map(m => ({ id: m.id, prog: 0, done: false })) };
+  store.set('powder2-missions', missions);
+}
+const mdef = id => MISSION_POOL.find(m => m.id === id);
+function runStats(final) { return { flakes: S.flakes || 0, dist: S.dist || 0, spins: S.spinsRun || 0, bestSpin: S.bestSpin || 0, ramps: S.ramps || 0, closes: S.closes || 0, powers: S.powers || 0, runs: final ? 1 : 0 }; }
+function missionValue(item, stats) {
+  const m = mdef(item.id), v = m.stage && m.stage !== stageKey ? 0 : stats[m.stat];
+  return m.kind === 'run' ? Math.max(item.prog, v) : item.prog + v;
+}
+/* Live check during a run (final=false) and commit at the end of a run (final=true). */
+function checkMissions(final) {
+  if (!missions || missions.date !== todayKey()) loadMissions();
+  const stats = runStats(final);
+  let changed = false;
+  for (const item of missions.items) {
+    if (item.done) continue;
+    const m = mdef(item.id), v = missionValue(item, stats);
+    if (v >= m.goal) {
+      item.done = true; item.prog = m.goal; changed = true;
+      addCoins(m.reward);
+      if (S.state === 'play') S.banner = { text: 'Mission done +' + m.reward, life: 1.8 };
+      tone(990, 0.3, 'triangle', 0.05, true); buzz(30);
+    } else if (final) { item.prog = v; changed = true; }
+  }
+  if (changed || final) store.set('powder2-missions', missions);
+  renderMissionCount();
+}
+function renderMissionCount() { $('missionsCount').textContent = missions.items.filter(i => i.done).length + '/3'; }
+function openMissions() {
+  if (!missions || missions.date !== todayKey()) loadMissions();
+  const stats = runStats(false);
+  $('missionList').replaceChildren(...missions.items.map(item => {
+    const m = mdef(item.id), v = item.done ? m.goal : Math.min(m.goal, missionValue(item, S.state === 'play' ? stats : runStats(false)));
+    const li = document.createElement('li'); if (item.done) li.className = 'done';
+    const top = document.createElement('div'); top.className = 'mtop';
+    const t = document.createElement('span'); t.textContent = (item.done ? 'Done: ' : '') + m.text;
+    const r = document.createElement('small'); r.append(coinSvg(), '+' + m.reward);
+    top.append(t, r);
+    const bar = document.createElement('div'); bar.className = 'mbar'; const fill = document.createElement('i'); fill.style.width = Math.round(v / m.goal * 100) + '%'; bar.append(fill);
+    const pr = document.createElement('div'); pr.className = 'mprog'; pr.textContent = v + ' / ' + m.goal + (m.kind === 'day' ? ' today' : ' best run');
+    li.append(top, bar, pr);
+    return li;
+  }));
+  const now = new Date(), mid = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1), hrs = Math.max(1, Math.round((mid - now) / 3600000));
+  $('missionsReset').textContent = 'New missions in about ' + hrs + (hrs === 1 ? ' hour' : ' hours') + '.';
+  show('missions', true);
+}
+
+/* ---------- power-ups ---------- */
+const PW_KINDS = ['magnet', 'shield', 'boost', 'x2'];
+const PW_TIME = { magnet: 8, boost: 3, x2: 10 };
+const PW_NAME = { magnet: 'Magnet', shield: 'Shield', boost: 'Boost', x2: 'x2 points' };
+
 /* ---------- live race (Firebase Realtime Database over REST + server-sent events) ---------- */
 const RT_DB = 'https://winter-games-dau-3195-default-rtdb.europe-west1.firebasedatabase.app';
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -552,7 +761,7 @@ async function joinRace() {
   btn.disabled = false; btn.textContent = 'Join';
 }
 async function enterRoom(code, round) {
-  await rtWrite('PUT', '/rooms/' + code + '/players/' + R.uid, { name: nick, ride: riderKey, t: SV, d: 0, u: 0.5, alive: false, score: 0, round });
+  await rtWrite('PUT', '/rooms/' + code + '/players/' + R.uid, { name: nick, ride: riderKey, skin: skinCode(), t: SV, d: 0, u: 0.5, alive: false, score: 0, round });
   R.code = code; R.round = round; R.room = null; R.offsetSet = false; R.ghosts = {};
   rtListen(code);
   sectionShow('lobby');
@@ -605,7 +814,7 @@ function startCountdown(meta) {
     if (left > 0) { cd.textContent = String(Math.ceil(left / 1000)); requestAnimationFrame(tick); return; }
     cd.textContent = 'GO'; R.counting = false;
     reset(); begin(); R.inRun = true; R.lastSend = 0;
-    rtQuick({ alive: true, d: 0, u: 0.5, score: 0, round: R.round, ride: riderKey, t: SV });
+    rtQuick({ alive: true, d: 0, u: 0.5, score: 0, round: R.round, ride: riderKey, skin: skinCode(), t: SV });
     setTimeout(() => { if (cd.textContent === 'GO') cd.hidden = true; }, 700);
   };
   tick();
@@ -624,7 +833,7 @@ function raceTick(dt) {
     const live = p.alive && serverNow() - p.t < 6000;
     const target = live ? p.d + g.v * Math.min(0.6, (serverNow() - p.t) / 1000) : p.d;
     g.d += (target - g.d) * Math.min(1, dt * 8); g.u += ((p.u || 0.5) - g.u) * Math.min(1, dt * 8);
-    g.alive = live; g.name = p.name; g.ride = p.ride;
+    g.alive = live; g.name = p.name; g.ride = p.ride; g.skin = p.skin;
   }
   if (R.inRun && S.state === 'play') {
     const mine = S.y / (10 * k), others = Object.values(R.ghosts);
@@ -642,6 +851,7 @@ function drawGhosts() {
     if (y < camY() - 40 * k || y > camY() + CH + 40 * k) continue;
     ctx.save(); ctx.translate(x, y); ctx.globalAlpha = g.alive ? 0.5 : 0.25;
     const draw = { ski: drawSkier, sled: drawSled, bike: drawBike, ring: drawRing }[g.ride] || drawBoarder;
+    const sk = String(g.skin || '').split('.'); P = skinPalette(sk[0], sk[1]);
     draw(0);
     ctx.restore();
     ctx.globalAlpha = g.alive ? 1 : 0.5;
@@ -750,7 +960,7 @@ function reset() {
   k = clamp(W / 400, 0.85, 1.35);
   seed = (Date.now() % 100000) + 1;
   cseed = (R.code && R.courseSeed) ? R.courseSeed : seed * 7 + 3;
-  Object.assign(S, { x: W / 2, y: 0, vx: 0, vy: 0, dir: 1, drift: 0, objs: [], genY: 500 * k, deco: -H, trail: [], parts: [], pops: [], flakes: 0, bonus: 0, dist: 0, score: 0, combo: 0, lastFlake: -9, nextMile: 250, banner: null, shake: 0, crashT: 0, spin: 0, R: RIDERS[riderKey], rk: riderKey, ST: STAGES[stageKey], air: 0, airDur: 1, trickA: 0, trickT: 0, trickDir: 1, tuck: false, clearTo: 0, gapNext: false, mx: W / 2, mvx: 0 });
+  Object.assign(S, { x: W / 2, y: 0, vx: 0, vy: 0, dir: 1, drift: 0, objs: [], genY: 500 * k, deco: -H, trail: [], parts: [], pops: [], flakes: 0, bonus: 0, dist: 0, score: 0, combo: 0, lastFlake: -9, nextMile: 250, banner: null, shake: 0, crashT: 0, spin: 0, R: RIDERS[riderKey], rk: riderKey, ST: STAGES[stageKey], air: 0, airDur: 1, trickA: 0, trickT: 0, trickDir: 1, tuck: false, clearTo: 0, gapNext: false, mx: W / 2, mvx: 0, pw: { magnet: 0, boost: 0, x2: 0 }, shield: false, inv: 0, closes: 0, ramps: 0, spinsRun: 0, bestSpin: 0, powers: 0, pwLabel: '' });
   for (let i = -6; i < 12; i++) addEdgeTrees(i * 70 * k);
   spawn();
   snow.length = 0; lines.length = 0;
@@ -795,6 +1005,8 @@ function spawn() {
     }
     const pr = crnd(), ppx = crr(m + 40 * k, W - m - 40 * k), ppy = y + crr(-30, 30) * k, pw = crr(50, 80) * k, phh = crr(18, 28) * k;
     if (S.ST.puddles && meters > 60 && pr < 0.45 && clearOf(ppx, ppy, 60 * k)) S.objs.push({ t: 'puddle', x: ppx, y: ppy, w: pw, h: phh });
+    const pwr = crnd(), pwx = crr(m + 30 * k, W - m - 30 * k), pwk = Math.min(3, Math.floor(crnd() * 4));
+    if (meters > 80 && pwr < 0.07 && clearOf(pwx, y - 30 * k, 40 * k)) S.objs.push({ t: 'power', kind: PW_KINDS[pwk], x: pwx, y: y - 30 * k, ph: pwk });
     const rp = crnd(), rx = crr(m + 50 * k, W - m - 50 * k);
     if (meters > 100 && y > S.clearTo && rp < 0.13 && clearOf(rx, y, 70 * k)) {
       S.objs.push({ t: 'ramp', x: rx, y });
@@ -834,7 +1046,7 @@ function pop(x, y, text, col) { S.pops.push({ x, y, text, col, life: 0.9 }); }
 
 function begin() { S.R = RIDERS[riderKey]; S.rk = riderKey; S.state = 'play'; S.vy = 140 * k; $('hud').hidden = false; $('pads').hidden = false; tone(520, 0.12, 'sine', 0.05, true); }
 function act(side = 1) {
-  if (raceOpen || R.counting) return;
+  if (raceOpen || R.counting || !$('shopView').hidden || !$('missionsView').hidden) return;
   if (S.state === 'ready') { if (R.code) return; show('start', false); begin(); }
   else if (S.state === 'play' && S.air > 0) {
     if (S.trickT - S.trickA < 1.2 && S.trickT < Math.PI * 6 - 0.1) { if (S.trickT === 0) S.trickDir = side; S.trickT += Math.PI * 2; tone(500 + S.trickT * 40, 0.1, 'triangle', 0.04, true); }
@@ -842,7 +1054,7 @@ function act(side = 1) {
   else if (S.state === 'over' && !R.code && !entryOpen && !lbOpen && performance.now() - S.overAt > 450) { show('over', false); setEntry(false); entryMsg(''); reset(); begin(); }
 }
 function show(which, on) {
-  const el = which === 'start' ? $('startView') : which === 'lb' ? $('lbView') : which === 'race' ? $('raceView') : $('overView');
+  const el = { start: 'startView', lb: 'lbView', race: 'raceView', shop: 'shopView', missions: 'missionsView' }[which] ? $({ start: 'startView', lb: 'lbView', race: 'raceView', shop: 'shopView', missions: 'missionsView' }[which]) : $('overView');
   if (on) { el.hidden = false; requestAnimationFrame(() => el.classList.remove('off')); }
   else { el.classList.add('off'); setTimeout(() => { if (el.classList.contains('off')) el.hidden = true; }, 220); }
 }
@@ -859,19 +1071,37 @@ function gameOver() {
   $('finalFlakes').textContent = S.flakes; $('finalBest').textContent = best;
   $('newBest').hidden = !isBest; $('bestStart').textContent = bestText();
   $('hud').hidden = true; $('pads').hidden = true; setEntry(false); entryMsg(''); show('over', true);
+  addCoins(S.flakes);
+  const doneBefore = missions.items.filter(i => i.done).length;
+  checkMissions(true);
+  const doneNow = missions.items.filter(i => i.done).length, er = $('earned');
+  er.replaceChildren(coinSvg(), document.createTextNode('+'), Object.assign(document.createElement('b'), { textContent: String(S.flakes) }), document.createTextNode(' coins · ' + doneNow + ' of 3 missions done' + (doneNow > doneBefore ? '!' : '')));
   lbAfterRun();
   raceAfterRun();
 }
 
+const mult = () => (S.pw && S.pw.x2 > 0 ? 2 : 1);
+function grabPower(kind) {
+  S.powers++;
+  if (kind === 'shield') S.shield = true; else S.pw[kind] = PW_TIME[kind];
+  pop(S.x, S.y - 24 * k, PW_NAME[kind] + '!', kind === 'shield' ? C.ice : kind === 'x2' ? C['pw-x2'] : kind === 'boost' ? C['coin-edge'] : C.accent);
+  tone(kind === 'boost' ? 520 : 760, 0.25, 'triangle', 0.05, true); buzz(20);
+}
+function smash(o) {
+  o.got = true;
+  puff(o.x, o.y - 12 * k, 14, 170, o.t === 'tree' ? C.pine : C.rock); puff(o.x, o.y - 12 * k, 6, 120, C.trunk);
+  tone(240, 0.15, 'square', 0.04, false); buzz(15);
+}
 function launch() {
-  S.airDur = clamp(0.55 + S.vy / k / 800, 0.75, 1.15); S.air = S.airDur; S.trickA = 0; S.trickT = 0; S.vx *= 0.3;
+  S.airDur = clamp(0.55 + S.vy / k / 800, 0.75, 1.15); S.air = S.airDur; S.trickA = 0; S.trickT = 0; S.vx *= 0.3; S.ramps++;
   puff(S.x, S.y, 10, 120, C.spray); tone(420, 0.25, 'triangle', 0.05, true);
 }
 function land() {
   const rem = S.trickT - S.trickA;
   S.air = 0; S.gapNext = true;
   if (rem > 0.7) { pop(S.x, S.y - 10 * k, 'Bad landing', C.accent); crash(); return; }
-  const spins = Math.round(S.trickT / (Math.PI * 2)), pts = 25 + spins * 50;
+  const spins = Math.round(S.trickT / (Math.PI * 2)), pts = (25 + spins * 50) * mult();
+  S.spinsRun += spins; S.bestSpin = Math.max(S.bestSpin, spins);
   S.bonus += pts; S.trickA = 0; S.trickT = 0;
   pop(S.x, S.y, (spins ? spins * 360 + '  +' : 'Big air  +') + pts, C.ink);
   puff(S.x, S.y, 14, 160, C.spray); tone(160, 0.15, 'triangle', 0.05, false); buzz(20);
@@ -882,7 +1112,9 @@ function play(dt) {
   S.tuck = l && r;
   const steer = S.tuck ? 0 : (r ? 1 : 0) - (l ? 1 : 0);
   $('padL').classList.toggle('on', l); $('padR').classList.toggle('on', r);
-  const vyT = (260 + 260 * diff()) * k * S.R.speed * S.ST.speed * (S.tuck ? 1.3 : 1);
+  for (const key of ['magnet', 'boost', 'x2']) { const was = S.pw[key]; S.pw[key] = Math.max(0, S.pw[key] - dt); if (key === 'boost' && was > 0 && S.pw.boost === 0) S.inv = 0.8; }
+  S.inv = Math.max(0, S.inv - dt);
+  const vyT = (260 + 260 * diff()) * k * S.R.speed * S.ST.speed * (S.tuck ? 1.3 : 1) * (S.pw.boost > 0 ? 1.6 : 1);
   S.vy += (vyT - S.vy) * Math.min(1, dt * 1.5);
   const tx = steer * S.vy * 0.85;
   if (!S.air) S.vx += (tx - S.vx) * Math.min(1, dt * S.R.turn * S.ST.grip);
@@ -901,7 +1133,19 @@ function play(dt) {
   const last = S.trail[S.trail.length - 1];
   if (!S.air && (!last || Math.hypot(last.x - S.x, last.y - S.y) > 4 * k)) { S.trail.push({ x: S.x, y: S.y, w: (5 + slide * 16) * k, gap: S.gapNext }); S.gapNext = false; if (S.trail.length > 200) S.trail.shift(); }
   const m = margin();
-  if (S.x < m || S.x > W - m) { S.x = clamp(S.x, m, W - m); S.vx *= -0.25; crash(); return; }
+  if (S.x < m || S.x > W - m) {
+    const safe = S.pw.boost > 0 || S.inv > 0 || S.shield;
+    if (safe && !(S.pw.boost > 0 || S.inv > 0)) { S.shield = false; S.inv = 1; pop(S.x, S.y - 20 * k, 'Shield saved you', C.ice); }
+    S.x = clamp(S.x, m, W - m); S.vx *= safe ? -0.6 : -0.25;
+    if (!safe) { crash(); return; }
+  }
+  if (S.pw.magnet > 0) for (const o of S.objs) {
+    if (o.t !== 'flake' || o.got) continue;
+    const dx = S.x - o.x, dy = S.y - o.y;
+    if (dx * dx + dy * dy < (140 * k) ** 2) { o.x += dx * Math.min(1, dt * 7); o.y += dy * Math.min(1, dt * 7); }
+  }
+  if (S.pw.boost > 0 && rnd() < 0.8) S.parts.push({ x: S.x + rr(-5, 5) * k, y: S.y - 14 * k, vx: rr(-30, 30) * k, vy: -rr(60, 140) * k, life: 0.35, max: 0.35, r: rr(3, 6) * k, col: rnd() < 0.5 ? '#ffc21a' : '#ff8a1f' });
+  trailFx();
   for (const o of S.objs) {
     if (o.edge || o.got || DECO[o.t] || Math.abs(o.y - S.y) > 50 * k) continue;
     if (o.t === 'puddle') {
@@ -912,22 +1156,27 @@ function play(dt) {
       }
       continue;
     }
+    if (o.t === 'power') { if (Math.hypot(o.x - S.x, (o.y - 10 * k) - S.y) < 28 * k) { o.got = true; grabPower(o.kind); } continue; }
     if (o.t === 'ramp') { if (!S.air && Math.abs(S.x - o.x) < 27 * k && S.y > o.y - 30 * k && S.y < o.y + 2 * k) launch(); continue; }
     const d = Math.hypot(o.x - S.x, (o.y - 4 * k) - S.y);
     if (o.t === 'flake') {
       if (d < (S.air > 0 ? 34 : 24) * k) {
         o.got = true; S.flakes++;
         S.combo = S.time - S.lastFlake < 1.6 ? Math.min(5, S.combo + 1) : 1; S.lastFlake = S.time;
-        S.bonus += 10 * S.combo;
+        const fpts = 10 * S.combo * mult(); S.bonus += fpts;
         const cc = S.ST.mud ? C['coin-edge'] : C.ice;
-        pop(o.x, o.y, '+' + 10 * S.combo + (S.combo > 1 ? '  x' + S.combo : ''), cc);
+        pop(o.x, o.y, '+' + fpts + (S.combo > 1 ? '  x' + S.combo : ''), cc);
         puff(o.x, o.y, 10, 120, S.ST.mud ? C['accent-2'] : C.ice); tone(700 + S.combo * 120, 0.12, 'sine', 0.05, true); buzz(10);
       }
     } else if (S.air > 0) { continue; }
-    else if (d < (o.t === 'rock' ? 10 : 9) * k * o.s + 6 * k) { crash(); return; }
+    else if (d < (o.t === 'rock' ? 10 : 9) * k * o.s + 6 * k) {
+      if (S.pw.boost > 0 || S.inv > 0) { smash(o); continue; }
+      if (S.shield) { S.shield = false; S.inv = 1; smash(o); pop(S.x, S.y - 20 * k, 'Shield saved you', C.ice); continue; }
+      crash(); return;
+    }
     else if (!o.passed && o.y < S.y - 2 * k) {
       o.passed = true;
-      if (Math.abs(o.x - S.x) < 36 * k * o.s) { S.bonus += 5; pop(o.x, o.y - 30 * k, 'Close +5', C.accent); tone(1200, 0.06, 'square', 0.02, true); }
+      if (Math.abs(o.x - S.x) < 36 * k * o.s) { const cp = 5 * mult(); S.bonus += cp; S.closes++; pop(o.x, o.y - 30 * k, 'Close +' + cp, C.accent); tone(1200, 0.06, 'square', 0.02, true); }
     }
   }
   if (S.combo > 1 && S.time - S.lastFlake > 1.6) S.combo = 0;
@@ -936,6 +1185,17 @@ function play(dt) {
   S.score = S.dist + S.bonus;
   $('score').textContent = S.score; $('flakes').textContent = S.flakes;
   const cb = $('combo'); cb.hidden = S.combo < 2; cb.textContent = 'x' + S.combo;
+  const lbl = (S.shield ? 'shield,' : '') + ['magnet', 'boost', 'x2'].filter(key => S.pw[key] > 0).map(key => key + ':' + Math.ceil(S.pw[key])).join(',');
+  if (lbl !== S.pwLabel) {
+    S.pwLabel = lbl;
+    $('pws').replaceChildren(...lbl.split(',').filter(Boolean).map(part => { const [key, sec] = part.split(':'); const el = document.createElement('span'); el.className = 'pw ' + key; el.textContent = PW_NAME[key] + (sec ? ' ' + sec : ''); return el; }));
+  }
+  if ((S.missionT = (S.missionT || 0) + dt) > 0.4) { S.missionT = 0; checkMissions(false); }
+}
+function trailFx() {
+  if (S.air || equip.trail === 'none' || equip.trail === 'rainbow' || rnd() > 0.7) return;
+  if (equip.trail === 'sparkle') S.parts.push({ x: S.x + rr(-8, 8) * k, y: S.y - rr(4, 14) * k, vx: rr(-15, 15) * k, vy: rr(-20, 5) * k, life: rr(0.4, 0.8), max: 0.8, r: rr(1.5, 3) * k, col: rnd() < 0.5 ? '#fff3b0' : '#ffffff' });
+  else S.parts.push({ x: S.x + rr(-5, 5) * k, y: S.y - rr(6, 12) * k, vx: rr(-25, 25) * k, vy: -rr(30, 90) * k, life: rr(0.3, 0.55), max: 0.55, r: rr(2.5, 5) * k, col: ['#ff8a1f', '#ff4b3e', '#ffc21a'][Math.floor(rnd() * 3)] });
 }
 
 function update(dt) {
@@ -994,6 +1254,25 @@ function rock(o) {
   ctx.fillStyle = C.cap;
   ctx.beginPath(); ctx.ellipse(o.x - 2 * s, o.y - 10 * s, 9 * s, 4.5 * s, -0.2, 0, Math.PI * 2); ctx.fill();
 }
+function powerToken(o) {
+  const r = 12 * k, bob = Math.sin(S.time * 3 + o.ph) * 2.5 * k, col = { magnet: C.accent, shield: C.ice, boost: C['coin-edge'], x2: C['pw-x2'] }[o.kind];
+  ctx.save(); ctx.translate(o.x, o.y - 12 * k + bob);
+  ctx.globalAlpha = 0.25 + 0.15 * Math.sin(S.time * 5 + o.ph); ctx.fillStyle = col;
+  ctx.beginPath(); ctx.arc(0, 0, r * 1.6, 0, Math.PI * 2); ctx.fill();
+  ctx.globalAlpha = 1; ctx.fillStyle = '#ffffff'; ctx.strokeStyle = col; ctx.lineWidth = 3 * k;
+  ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = col; ctx.strokeStyle = col; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  if (o.kind === 'magnet') { ctx.lineWidth = 3.2 * k; ctx.beginPath(); ctx.arc(0, -1 * k, 5 * k, Math.PI, 0, true); ctx.moveTo(-5 * k, -1 * k); ctx.lineTo(-5 * k, -6 * k); ctx.moveTo(5 * k, -1 * k); ctx.lineTo(5 * k, -6 * k); ctx.stroke(); }
+  else if (o.kind === 'shield') { ctx.beginPath(); ctx.moveTo(0, -7 * k); ctx.lineTo(6 * k, -4.5 * k); ctx.quadraticCurveTo(6 * k, 4 * k, 0, 7.5 * k); ctx.quadraticCurveTo(-6 * k, 4 * k, -6 * k, -4.5 * k); ctx.closePath(); ctx.fill(); }
+  else if (o.kind === 'boost') { ctx.beginPath(); ctx.moveTo(2 * k, -8 * k); ctx.lineTo(-5 * k, 1 * k); ctx.lineTo(0, 1 * k); ctx.lineTo(-2 * k, 8 * k); ctx.lineTo(5 * k, -1 * k); ctx.lineTo(0, -1 * k); ctx.closePath(); ctx.fill(); }
+  else { ctx.font = `700 ${11 * k}px Fredoka, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('x2', 0, 0.5 * k); ctx.textBaseline = 'alphabetic'; }
+  ctx.restore();
+}
+function powerFx() {
+  if (S.state !== 'play') return;
+  if (S.shield || S.inv > 0) { ctx.strokeStyle = C.ice; ctx.lineWidth = 2.5 * k; ctx.globalAlpha = S.shield ? 0.75 : 0.35 + 0.3 * Math.sin(S.time * 20); ctx.beginPath(); ctx.arc(S.x, S.y, 24 * k, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1; }
+  if (S.pw.magnet > 0) { ctx.strokeStyle = C.accent; ctx.lineWidth = 1.5 * k; ctx.globalAlpha = 0.35; const rr2 = (S.time * 90 % 60) * k + 30 * k; ctx.beginPath(); ctx.arc(S.x, S.y, rr2, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1; }
+}
 function coin(o) {
   const r = 8 * k, bob = Math.sin(S.time * 3 + o.ph) * 2 * k, w = Math.max(0.18, Math.abs(Math.cos(S.time * 3 + o.ph)));
   ctx.save(); ctx.translate(o.x, o.y - 10 * k + bob); ctx.scale(w, 1);
@@ -1039,7 +1318,7 @@ function deco(o) {
   ctx.beginPath(); ctx.moveTo(o.x - r, o.y); ctx.lineTo(o.x + r, o.y); ctx.moveTo(o.x, o.y - r); ctx.lineTo(o.x, o.y + r); ctx.stroke();
 }
 function shadow(o) {
-  if (o.t === 'flake' || o.t === 'ramp' || o.t === 'puddle' || DECO[o.t]) return;
+  if (o.t === 'flake' || o.t === 'ramp' || o.t === 'puddle' || o.t === 'power' || DECO[o.t]) return;
   const s = o.s * k;
   ctx.fillStyle = C.shade;
   ctx.beginPath(); ctx.ellipse(o.x + 12 * s, o.y + 2 * s, (o.t === 'rock' ? 17 : 20) * s, 6 * s, 0.3, 0, Math.PI * 2); ctx.fill();
@@ -1056,47 +1335,48 @@ function rider() {
   const sc = 1 + h * 0.45; ctx.scale(sc, sc);
   ctx.rotate(crashed ? a + S.spin : a - S.drift * (S.rk === 'ski' ? 0.7 : 1.2) + S.trickA * S.trickDir);
   const lean = crashed ? 0 : S.drift * 6 * k;
+  P = skinPalette(equip.jacket, equip.gear);
   if (S.rk === 'ski') drawSkier(lean); else if (S.rk === 'sled') drawSled(lean); else if (S.rk === 'bike') drawBike(lean); else if (S.rk === 'ring') drawRing(lean); else drawBoarder(lean);
   ctx.restore();
 }
 function drawBoarder(lean) {
-  ctx.fillStyle = C['accent-2']; ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5 * k;
+  ctx.fillStyle = P.gear; ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5 * k;
   ctx.beginPath(); ctx.roundRect(-5.5 * k, -19 * k, 11 * k, 38 * k, 5.5 * k); ctx.fill(); ctx.stroke();
   ctx.fillStyle = C.ink;
   ctx.fillRect(-4 * k, -9 * k, 8 * k, 3 * k); ctx.fillRect(-4 * k, 6 * k, 8 * k, 3 * k);
-  ctx.strokeStyle = C.accent; ctx.lineWidth = 3.5 * k; ctx.lineCap = 'round';
+  ctx.strokeStyle = P.jacket; ctx.lineWidth = 3.5 * k; ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(lean, -2 * k); ctx.lineTo(lean - 14 * k, -6 * k + lean * 0.4); ctx.moveTo(lean, 2 * k); ctx.lineTo(lean + 14 * k, 6 * k - lean * 0.4); ctx.stroke();
-  ctx.fillStyle = C.accent;
+  ctx.fillStyle = P.jacket;
   ctx.beginPath(); ctx.ellipse(lean, 0, 8 * k, 11 * k, 0, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = C.ink;
   ctx.beginPath(); ctx.arc(lean + 1 * k, 0, 5.5 * k, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = C['accent-2'];
+  ctx.fillStyle = P.gear;
   ctx.beginPath(); ctx.ellipse(lean + 4.5 * k, 0, 2 * k, 4 * k, 0, 0, Math.PI * 2); ctx.fill();
 }
 function drawSkier(lean) {
-  ctx.fillStyle = C['accent-2']; ctx.strokeStyle = C.ink; ctx.lineWidth = 1.2 * k;
+  ctx.fillStyle = P.gear; ctx.strokeStyle = C.ink; ctx.lineWidth = 1.2 * k;
   for (const sx of [-5, 5]) { ctx.beginPath(); ctx.roundRect((sx - 2) * k, -20 * k, 4 * k, 40 * k, 2 * k); ctx.fill(); ctx.stroke(); }
   ctx.lineWidth = 1.6 * k; ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(lean - 10 * k, 2 * k); ctx.lineTo(-13 * k, -16 * k); ctx.moveTo(lean + 10 * k, 2 * k); ctx.lineTo(13 * k, -16 * k); ctx.stroke();
-  ctx.fillStyle = C.accent;
+  ctx.fillStyle = P.jacket;
   ctx.beginPath(); ctx.ellipse(lean, 0, 10 * k, 8 * k, 0, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = C.ink;
   ctx.beginPath(); ctx.arc(lean, 2 * k, 5.5 * k, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = C['accent-2'];
+  ctx.fillStyle = P.gear;
   ctx.beginPath(); ctx.ellipse(lean, 5.5 * k, 4 * k, 2 * k, 0, 0, Math.PI * 2); ctx.fill();
 }
 function drawSled(lean) {
   ctx.strokeStyle = C.ink; ctx.lineWidth = 2 * k; ctx.lineCap = 'round';
   for (const sx of [-10, 10]) { ctx.beginPath(); ctx.moveTo(sx * k, -18 * k); ctx.lineTo(sx * k, 14 * k); ctx.quadraticCurveTo(sx * k, 22 * k, sx * 0.6 * k, 22 * k); ctx.stroke(); }
-  ctx.fillStyle = C.accent;
+  ctx.fillStyle = P.gear;
   ctx.beginPath(); ctx.roundRect(-9 * k, -16 * k, 18 * k, 32 * k, 5 * k); ctx.fill();
   ctx.strokeStyle = C.trunk; ctx.lineWidth = 1.5 * k;
   ctx.beginPath(); for (const yy of [-9, -2, 5]) { ctx.moveTo(-8 * k, yy * k); ctx.lineTo(8 * k, yy * k); } ctx.stroke();
-  ctx.fillStyle = C.ice;
+  ctx.fillStyle = P.jacket;
   ctx.beginPath(); ctx.ellipse(lean * 0.5, -3 * k, 8 * k, 9 * k, 0, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = C.ink;
   ctx.beginPath(); ctx.arc(lean * 0.5, 4 * k, 5.5 * k, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = C['accent-2'];
+  ctx.fillStyle = C.cap;
   ctx.beginPath(); ctx.arc(lean * 0.5, 1 * k, 2.4 * k, 0, Math.PI * 2); ctx.fill();
 }
 function puddle(o) {
@@ -1115,29 +1395,29 @@ function drawBike(lean) {
   ctx.fillStyle = C.ink;
   ctx.beginPath(); ctx.roundRect(-2.5 * k, 7 * k, 5 * k, 14 * k, 2.5 * k); ctx.fill();
   ctx.beginPath(); ctx.roundRect(-2.5 * k, -21 * k, 5 * k, 14 * k, 2.5 * k); ctx.fill();
-  ctx.strokeStyle = C.ice; ctx.lineWidth = 3 * k; ctx.lineCap = 'round';
+  ctx.strokeStyle = P.gear; ctx.lineWidth = 3 * k; ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(0, -9 * k); ctx.lineTo(0, 9 * k); ctx.stroke();
   ctx.strokeStyle = C.ink; ctx.lineWidth = 2.4 * k;
   ctx.beginPath(); ctx.moveTo(-9 * k, 9 * k - lean * 0.3); ctx.lineTo(9 * k, 9 * k + lean * 0.3); ctx.stroke();
-  ctx.strokeStyle = C.accent; ctx.lineWidth = 3 * k;
+  ctx.strokeStyle = P.jacket; ctx.lineWidth = 3 * k;
   ctx.beginPath(); ctx.moveTo(lean * 0.5 - 5 * k, 0); ctx.lineTo(-8 * k, 9 * k); ctx.moveTo(lean * 0.5 + 5 * k, 0); ctx.lineTo(8 * k, 9 * k); ctx.stroke();
-  ctx.fillStyle = C.accent;
+  ctx.fillStyle = P.jacket;
   ctx.beginPath(); ctx.ellipse(lean * 0.5, -2 * k, 7 * k, 9 * k, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = C['accent-2'];
+  ctx.fillStyle = P.gear;
   ctx.beginPath(); ctx.ellipse(lean * 0.5, 4 * k, 5 * k, 6 * k, 0, 0, Math.PI * 2); ctx.fill();
   ctx.strokeStyle = C.ink; ctx.lineWidth = 1.2 * k;
   ctx.beginPath(); ctx.moveTo(lean * 0.5 - 2 * k, 0); ctx.lineTo(lean * 0.5 - 2 * k, 8 * k); ctx.moveTo(lean * 0.5 + 2 * k, 0); ctx.lineTo(lean * 0.5 + 2 * k, 8 * k); ctx.stroke();
 }
 function drawRing(lean) {
-  ctx.fillStyle = C['accent-2']; ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5 * k;
+  ctx.fillStyle = P.gear; ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5 * k;
   ctx.beginPath(); ctx.arc(0, 0, 16 * k, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   ctx.strokeStyle = C.accent; ctx.lineWidth = 6 * k;
   for (let i = 0; i < 4; i++) { const a0 = S.time * 1.5 + i * Math.PI / 2; ctx.beginPath(); ctx.arc(0, 0, 12.5 * k, a0, a0 + 0.5); ctx.stroke(); }
   ctx.fillStyle = C.groove; ctx.strokeStyle = C.ink; ctx.lineWidth = 1.2 * k;
   ctx.beginPath(); ctx.arc(0, 0, 8 * k, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  ctx.strokeStyle = C.ice; ctx.lineWidth = 3 * k; ctx.lineCap = 'round';
+  ctx.strokeStyle = P.jacket; ctx.lineWidth = 3 * k; ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(lean * 0.3 - 4 * k, 2 * k); ctx.lineTo(-3 * k, 14 * k); ctx.moveTo(lean * 0.3 + 4 * k, 2 * k); ctx.lineTo(3 * k, 14 * k); ctx.stroke();
-  ctx.fillStyle = C.ice;
+  ctx.fillStyle = P.jacket;
   ctx.beginPath(); ctx.ellipse(lean * 0.3, -2 * k, 6 * k, 6.5 * k, 0, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = C.ink;
   ctx.beginPath(); ctx.arc(lean * 0.3, 3 * k, 4.5 * k, 0, Math.PI * 2); ctx.fill();
@@ -1227,6 +1507,7 @@ function render() {
       if (b.gap) continue;
       const len = Math.hypot(b.x - a.x, b.y - a.y) || 1, nx = -(b.y - a.y) / len, ny = (b.x - a.x) / len;
       ctx.lineWidth = S.rk === 'board' ? b.w : S.rk === 'ring' ? 12 * k : S.rk === 'bike' ? 2.5 * k : 3 * k;
+      if (equip.trail === 'rainbow') ctx.strokeStyle = 'hsl(' + Math.round((i * 7 + S.time * 80) % 360) + ' 85% 62%)';
       for (const o of offs) { ctx.beginPath(); ctx.moveTo(a.x + nx * o, a.y + ny * o); ctx.lineTo(b.x + nx * o, b.y + ny * o); ctx.stroke(); }
     }
   }
@@ -1235,10 +1516,11 @@ function render() {
   for (const o of vis) {
     if (DECO[o.t] || o.t === 'ramp' || o.t === 'puddle') continue;
     if (!drawn && !S.air && o.y > S.y) { rider(); drawn = true; }
-    if (o.t === 'tree') tree(o); else if (o.t === 'rock') rock(o); else flake(o);
+    if (o.t === 'tree') tree(o); else if (o.t === 'rock') rock(o); else if (o.t === 'power') powerToken(o); else flake(o);
   }
   if (!drawn) rider();
   if (S.rk === 'ring') drawMotor();
+  powerFx();
   drawGhosts();
   for (const p of S.parts) { ctx.globalAlpha = Math.max(0, p.life / p.max); ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill(); }
   ctx.globalAlpha = 1;
@@ -1276,7 +1558,7 @@ function start(data) {
   resize();
   window.addEventListener('resize', resize);
   $('stage').addEventListener('pointerdown', e => {
-    if (e.target.closest('.card') || lbOpen || raceOpen || R.counting) return;
+    if (e.target.closest('.card') || lbOpen || raceOpen || R.counting || !$('shopView').hidden || !$('missionsView').hidden) return;
     e.preventDefault();
     const side = e.clientX < innerWidth / 2 ? -1 : 1;
     if (S.state === 'play') { held.set(e.pointerId, side); try { $('stage').setPointerCapture(e.pointerId); } catch (err) { /* capture unsupported */ } }
@@ -1325,6 +1607,13 @@ function start(data) {
   $('lbClose').addEventListener('click', closeLb);
   window.addEventListener('online', () => { lbFlush(); });
   lbFlush();
+  $('shopBtn').addEventListener('click', openShop);
+  $('missionsBtn').addEventListener('click', openMissions);
+  $('shopClose').addEventListener('click', () => show('shop', false));
+  $('missionsClose').addEventListener('click', () => show('missions', false));
+  $('buyBtn').addEventListener('click', buySelected);
+  document.querySelectorAll('[data-shop]').forEach(b => b.addEventListener('click', () => { shopTab = b.dataset.shop; shopSel = null; $('shopMsg').textContent = ''; renderShop(); }));
+  loadMissions(); renderMissionCount(); renderWallet();
   document.querySelectorAll('[data-race-open]').forEach(b => { b.hidden = !LB_ON; b.addEventListener('click', openRace); });
   $('createBtn').addEventListener('click', createRace);
   $('joinForm').addEventListener('submit', ev => { ev.preventDefault(); joinRace(); });
