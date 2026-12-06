@@ -86,7 +86,8 @@ button.cta{border:0;font-family:inherit;cursor:pointer}
 .earned{margin:-8px 0 14px;font-size:15px;color:var(--muted);display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap}
 .earned b{color:var(--ink)}
 .pws{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}
-.pw{font-size:13px;font-weight:700;color:#fff;border-radius:999px;padding:2px 8px;font-variant-numeric:tabular-nums}
+.pw{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:700;color:#fff;border-radius:999px;padding:3px 9px 3px 6px;font-variant-numeric:tabular-nums}
+.pw svg{width:16px;height:16px;flex:none}
 .pw.magnet{background:var(--accent)}.pw.shield{background:var(--ice)}.pw.boost{background:var(--coin-edge)}.pw.x2{background:var(--pw-x2)}
 .shopgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
 .item{appearance:none;font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--edge);border-radius:14px;padding:10px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;min-height:44px}
@@ -654,6 +655,13 @@ function openMissions() {
 const PW_KINDS = ['magnet', 'shield', 'boost', 'x2'];
 const PW_TIME = { magnet: 8, boost: 3, x2: 10 };
 const PW_NAME = { magnet: 'Magnet', shield: 'Shield', boost: 'Boost', x2: 'x2 points' };
+/* Same shapes as the slope badges, white on the chip color. */
+const PW_ICON = {
+  magnet: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 4v6a5 5 0 0 0 10 0V4" fill="none" stroke="#fff" stroke-width="3.4"/><path d="M5 2v2.6M15 2v2.6" stroke="#fff" stroke-opacity=".6" stroke-width="3.4"/></svg>',
+  shield: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5l6.5 2.7v4.9c0 4.3-2.9 7.3-6.5 9.4-3.6-2.1-6.5-5.1-6.5-9.4V4.2z" fill="#fff"/><path d="M6.8 10l2.3 2.3 4.2-4.6" fill="none" stroke="var(--ice)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  boost: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M11.5 1L4 11h5l-1.5 8L15 9h-5z" fill="#fff"/></svg>',
+  x2: '<svg viewBox="0 0 20 20" aria-hidden="true"><text x="10" y="14.5" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" font-family="Fredoka, system-ui, sans-serif">x2</text></svg>'
+};
 
 /* ---------- live race (Firebase Realtime Database over REST + server-sent events) ---------- */
 const RT_DB = 'https://winter-games-dau-3195-default-rtdb.europe-west1.firebasedatabase.app';
@@ -1188,7 +1196,7 @@ function play(dt) {
   const lbl = (S.shield ? 'shield,' : '') + ['magnet', 'boost', 'x2'].filter(key => S.pw[key] > 0).map(key => key + ':' + Math.ceil(S.pw[key])).join(',');
   if (lbl !== S.pwLabel) {
     S.pwLabel = lbl;
-    $('pws').replaceChildren(...lbl.split(',').filter(Boolean).map(part => { const [key, sec] = part.split(':'); const el = document.createElement('span'); el.className = 'pw ' + key; el.textContent = PW_NAME[key] + (sec ? ' ' + sec : ''); return el; }));
+    $('pws').replaceChildren(...lbl.split(',').filter(Boolean).map(part => { const [key, sec] = part.split(':'); const el = document.createElement('span'); el.className = 'pw ' + key; el.innerHTML = PW_ICON[key]; el.append(PW_NAME[key] + (sec ? ' ' + sec : '')); return el; }));
   }
   if ((S.missionT = (S.missionT || 0) + dt) > 0.4) { S.missionT = 0; checkMissions(false); }
 }
@@ -1255,17 +1263,35 @@ function rock(o) {
   ctx.beginPath(); ctx.ellipse(o.x - 2 * s, o.y - 10 * s, 9 * s, 4.5 * s, -0.2, 0, Math.PI * 2); ctx.fill();
 }
 function powerToken(o) {
-  const r = 12 * k, bob = Math.sin(S.time * 3 + o.ph) * 2.5 * k, col = { magnet: C.accent, shield: C.ice, boost: C['coin-edge'], x2: C['pw-x2'] }[o.kind];
+  const r = 13 * k, bob = Math.sin(S.time * 3 + o.ph) * 2.5 * k, col = { magnet: C.accent, shield: C.ice, boost: C['coin-edge'], x2: C['pw-x2'] }[o.kind];
   ctx.save(); ctx.translate(o.x, o.y - 12 * k + bob);
-  ctx.globalAlpha = 0.25 + 0.15 * Math.sin(S.time * 5 + o.ph); ctx.fillStyle = col;
-  ctx.beginPath(); ctx.arc(0, 0, r * 1.6, 0, Math.PI * 2); ctx.fill();
+  /* soft glow + white badge with a colored ring */
+  ctx.globalAlpha = 0.22 + 0.12 * Math.sin(S.time * 5 + o.ph); ctx.fillStyle = col;
+  ctx.beginPath(); ctx.arc(0, 0, r * 1.65, 0, Math.PI * 2); ctx.fill();
   ctx.globalAlpha = 1; ctx.fillStyle = '#ffffff'; ctx.strokeStyle = col; ctx.lineWidth = 3 * k;
   ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = col; ctx.strokeStyle = col; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  if (o.kind === 'magnet') { ctx.lineWidth = 3.2 * k; ctx.beginPath(); ctx.arc(0, -1 * k, 5 * k, Math.PI, 0, true); ctx.moveTo(-5 * k, -1 * k); ctx.lineTo(-5 * k, -6 * k); ctx.moveTo(5 * k, -1 * k); ctx.lineTo(5 * k, -6 * k); ctx.stroke(); }
-  else if (o.kind === 'shield') { ctx.beginPath(); ctx.moveTo(0, -7 * k); ctx.lineTo(6 * k, -4.5 * k); ctx.quadraticCurveTo(6 * k, 4 * k, 0, 7.5 * k); ctx.quadraticCurveTo(-6 * k, 4 * k, -6 * k, -4.5 * k); ctx.closePath(); ctx.fill(); }
-  else if (o.kind === 'boost') { ctx.beginPath(); ctx.moveTo(2 * k, -8 * k); ctx.lineTo(-5 * k, 1 * k); ctx.lineTo(0, 1 * k); ctx.lineTo(-2 * k, 8 * k); ctx.lineTo(5 * k, -1 * k); ctx.lineTo(0, -1 * k); ctx.closePath(); ctx.fill(); }
-  else { ctx.font = `700 ${11 * k}px Fredoka, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('x2', 0, 0.5 * k); ctx.textBaseline = 'alphabetic'; }
+  ctx.lineJoin = 'round';
+  if (o.kind === 'magnet') {
+    /* horseshoe magnet: red U opening upward, silver tips */
+    ctx.strokeStyle = col; ctx.lineWidth = 4.2 * k; ctx.lineCap = 'butt';
+    ctx.beginPath(); ctx.moveTo(-5 * k, -4 * k); ctx.lineTo(-5 * k, 1 * k); ctx.arc(0, 1 * k, 5 * k, Math.PI, 0, true); ctx.lineTo(5 * k, -4 * k); ctx.stroke();
+    ctx.strokeStyle = '#b8c4d0'; ctx.beginPath(); ctx.moveTo(-5 * k, -4 * k); ctx.lineTo(-5 * k, -7.5 * k); ctx.moveTo(5 * k, -4 * k); ctx.lineTo(5 * k, -7.5 * k); ctx.stroke();
+  } else if (o.kind === 'shield') {
+    ctx.fillStyle = col;
+    ctx.beginPath(); ctx.moveTo(0, -8 * k); ctx.lineTo(7 * k, -5 * k); ctx.lineTo(7 * k, 0); ctx.quadraticCurveTo(6.5 * k, 6 * k, 0, 9 * k); ctx.quadraticCurveTo(-6.5 * k, 6 * k, -7 * k, 0); ctx.lineTo(-7 * k, -5 * k); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.2 * k; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-3 * k, 0.5 * k); ctx.lineTo(-0.5 * k, 3 * k); ctx.lineTo(3.5 * k, -2.5 * k); ctx.stroke();
+  } else if (o.kind === 'boost') {
+    ctx.fillStyle = C['accent-2']; ctx.strokeStyle = col; ctx.lineWidth = 1.6 * k;
+    ctx.beginPath(); ctx.moveTo(2.5 * k, -9 * k); ctx.lineTo(-6 * k, 1.5 * k); ctx.lineTo(-0.5 * k, 1.5 * k); ctx.lineTo(-2.5 * k, 9 * k); ctx.lineTo(6 * k, -1.5 * k); ctx.lineTo(0.5 * k, -1.5 * k); ctx.closePath(); ctx.fill(); ctx.stroke();
+  } else {
+    ctx.fillStyle = col; ctx.font = `700 ${13 * k}px Fredoka, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('x2', 0, 1 * k); ctx.textBaseline = 'alphabetic';
+  }
+  /* name under the badge so new players learn what each one is */
+  ctx.font = `700 ${11 * k}px Fredoka, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.lineJoin = 'round';
+  ctx.strokeStyle = C.cap; ctx.lineWidth = 3.5 * k; ctx.strokeText(PW_NAME[o.kind], 0, r + 15 * k);
+  ctx.fillStyle = col; ctx.fillText(PW_NAME[o.kind], 0, r + 15 * k);
   ctx.restore();
 }
 function powerFx() {
