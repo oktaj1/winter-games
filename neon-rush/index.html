@@ -68,6 +68,11 @@ button{font-family:inherit}
 .items li{display:grid;grid-template-columns:24px 1fr;align-items:center;gap:var(--s3);font-size:var(--t-xs);color:var(--muted);line-height:1.3}
 .items svg{width:22px;height:22px;color:var(--c)}
 .items b{color:var(--c);font-weight:700;margin-right:6px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 var(--s4)}
+.seg button{appearance:none;min-height:44px;border-radius:var(--r-sm);border:1px solid var(--edge);background:var(--panel-2);color:var(--ink);font-weight:600;font-size:var(--t-sm);cursor:pointer;transition:border-color var(--dur) ease,background-color var(--dur) ease}
+.seg button[aria-pressed="true"]{border-color:var(--cyan);background:rgba(34,228,255,.14)}
+.seg button:disabled{cursor:default;opacity:.55}
+.seg button[aria-pressed="true"]:disabled{opacity:1}
 .links{display:flex;justify-content:center;flex-wrap:wrap;gap:0 var(--s2)}
 .fire.pop{transform:translateX(-50%) scale(1.1)}
 .fire:disabled{cursor:default}
@@ -143,7 +148,9 @@ h2{margin:0 0 var(--s3);font-size:var(--t-lg);font-weight:700}
     <div class="card">
       <span class="by">by DAU</span>
       <h1>Neon Rush</h1>
-      <p class="sub">Race the night city. Grab items, hit rivals, win.</p>
+      <p class="sub">Race the city. Grab items, hit rivals, win.</p>
+      <span class="lbl" id="mapLbl">Map</span>
+      <div class="seg" id="mapSeg" role="group" aria-labelledby="mapLbl"></div>
       <span class="lbl" id="carLbl">Your car</span>
       <div class="swatches" id="swatches" role="group" aria-labelledby="carLbl"></div>
       <button class="btn pri" id="onlineBtn" type="button">Race friends</button>
@@ -174,6 +181,8 @@ h2{margin:0 0 var(--s3);font-size:var(--t-lg);font-weight:700}
         <span class="lbl" style="text-align:center">Race code</span>
         <div class="code-big" id="lobbyCode">----</div>
         <p class="sub">Share this code. Up to 6 players.</p>
+        <span class="lbl" id="lobbyMapLbl">Map</span>
+        <div class="seg" id="lobbyMap" role="group" aria-labelledby="lobbyMapLbl"></div>
         <ul class="rows" id="lobbyPlayers"></ul>
         <button class="btn pri" id="startBtn" type="button">Start race</button>
       </section>
@@ -214,14 +223,26 @@ const ITEMS = {
 };
 const EMPTY_ICON = '<svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3"/></svg>';
 
+/* ---------- maps ---------- */
+const MAPS = {
+  neon: { name: 'Neon Night', seed: 7, ctrl: [[0, 0], [180, -10], [300, 40], [330, 150], [250, 230], [120, 210], [60, 290], [-80, 300], [-200, 220], [-210, 90], [-120, 20]] },
+  /* City blocks: long straights and sharp corners. */
+  city: { name: 'Day City', seed: 11, ctrl: [[0, 0], [240, 0], [275, 35], [275, 215], [240, 250], [110, 250], [75, 285], [75, 385], [40, 420], [-170, 420], [-205, 385], [-205, 35], [-170, 0]] }
+};
+const STYLE = {
+  neon: { sky: ['#03020a', '#150b26', '#ff3ea5', 0.16], fog: ['#150b26', 80, 520], hemi: [0x7f86ff, 0x220022, 0.9], sun: [0xffc0f0, 0.5], bloom: [0.5, 0.95, 1.1], stars: true, emissive: 0.16, under: 0.85, beam: 0.22, trail: 0.75 },
+  city: { sky: ['#3f86d6', '#d3e5f3', '#fff1c8', 0.22], fog: ['#cfe1ef', 140, 760], hemi: [0xdcecff, 0x6a6458, 0.62], sun: [0xfff2dc, 0.78], bloom: [0.97, 1.0, 0.25], stars: false, emissive: 0.05, under: 0.28, beam: 0, trail: 0 }
+};
+let mapKey = MAPS[store.get('neon-map', 'neon')] ? store.get('neon-map', 'neon') : 'neon';
+const bestKey = () => mapKey === 'neon' ? 'neon-best' : 'neon-best-' + mapKey;
+
 /* ---------- track: a closed loop, sampled every ~2 m ---------- */
-const CTRL = [[0, 0], [180, -10], [300, 40], [330, 150], [250, 230], [120, 210], [60, 290], [-80, 300], [-200, 220], [-210, 90], [-120, 20]];
-const curve = new THREE.CatmullRomCurve3(CTRL.map(([x, z]) => new THREE.Vector3(x, 0, z)), true, 'centripetal');
-curve.arcLengthDivisions = 3000;
-const L = curve.getLength();
-const NS = Math.round(L / 2), SEG = L / NS, FIN = START + LAPS * L;
-const PX = new Float32Array(NS), PZ = new Float32Array(NS), TX = new Float32Array(NS), TZ = new Float32Array(NS), KR = new Float32Array(NS);
-{
+let L = 0, NS = 0, SEG = 0, FIN = 0, PX, PZ, TX, TZ, KR;
+function buildTrack(ctrl) {
+  const curve = new THREE.CatmullRomCurve3(ctrl.map(([x, z]) => new THREE.Vector3(x, 0, z)), true, 'centripetal');
+  curve.arcLengthDivisions = 3000;
+  L = curve.getLength(); NS = Math.round(L / 2); SEG = L / NS; FIN = START + LAPS * L;
+  PX = new Float32Array(NS); PZ = new Float32Array(NS); TX = new Float32Array(NS); TZ = new Float32Array(NS); KR = new Float32Array(NS);
   const raw = new Float32Array(NS);
   for (let i = 0; i < NS; i++) {
     const u = i / NS, p = curve.getPointAt(u), t = curve.getTangentAt(u), n = Math.hypot(t.x, t.z) || 1;
@@ -231,6 +252,7 @@ const PX = new Float32Array(NS), PZ = new Float32Array(NS), TX = new Float32Arra
   for (let i = 0; i < NS; i++) { const j = (i + 1) % NS; raw[i] = ((TX[j] - TX[i]) * -TZ[i] + (TZ[j] - TZ[i]) * TX[i]) / SEG; }
   for (let i = 0; i < NS; i++) { let a = 0; for (let d = -4; d <= 4; d++) a += raw[(i + d + NS) % NS]; KR[i] = a / 9; }
 }
+buildTrack(MAPS[mapKey].ctrl);
 const FR = { x: 0, z: 0, tx: 0, tz: 1, rx: 1, rz: 0, k: 0 };
 function frameAt(s, out = FR) {
   const f = (((s % L) + L) % L) / SEG, i = Math.floor(f) % NS, j = (i + 1) % NS, a = f - Math.floor(f);
@@ -252,7 +274,7 @@ const SKY = new THREE.Color('#150b26');
 scene.background = SKY;
 scene.fog = new THREE.Fog(SKY, 80, 520);
 const camera = new THREE.PerspectiveCamera(68, 1, 0.3, 900);
-scene.add(new THREE.HemisphereLight(0x7f86ff, 0x220022, 0.9));
+const hemi = new THREE.HemisphereLight(0x7f86ff, 0x220022, 0.9); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xffc0f0, 0.5); sun.position.set(-60, 120, 40); scene.add(sun);
 function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); bloomResize(); }
 /* Glow (bloom): bright parts are blurred at quarter size and added back on top. Off on Low graphics. */
@@ -262,8 +284,8 @@ let rtMain = null, rtA = null, rtB = null;
 const fsCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), fsScene = new THREE.Scene(), fsQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2));
 fsQuad.frustumCulled = false; fsScene.add(fsQuad);
 const FS_VS = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
-const brightMat = new THREE.ShaderMaterial({ uniforms: { tex: { value: null } }, vertexShader: FS_VS, depthTest: false, depthWrite: false,
-  fragmentShader: 'uniform sampler2D tex; varying vec2 vUv; void main(){ vec3 c = texture2D(tex, vUv).rgb; float l = max(c.r, max(c.g, c.b)); gl_FragColor = vec4(c * smoothstep(0.5, 0.95, l), 1.0); }' });
+const brightMat = new THREE.ShaderMaterial({ uniforms: { tex: { value: null }, lo: { value: 0.5 }, hi: { value: 0.95 } }, vertexShader: FS_VS, depthTest: false, depthWrite: false,
+  fragmentShader: 'uniform sampler2D tex; uniform float lo; uniform float hi; varying vec2 vUv; void main(){ vec3 c = texture2D(tex, vUv).rgb; float l = max(c.r, max(c.g, c.b)); gl_FragColor = vec4(c * smoothstep(lo, hi, l), 1.0); }' });
 const blurMat = new THREE.ShaderMaterial({ uniforms: { tex: { value: null }, dir: { value: new THREE.Vector2() } }, vertexShader: FS_VS, depthTest: false, depthWrite: false,
   fragmentShader: 'uniform sampler2D tex; uniform vec2 dir; varying vec2 vUv; void main(){ vec3 c = texture2D(tex, vUv).rgb * 0.227; c += (texture2D(tex, vUv + dir * 1.385).rgb + texture2D(tex, vUv - dir * 1.385).rgb) * 0.316; c += (texture2D(tex, vUv + dir * 3.231).rgb + texture2D(tex, vUv - dir * 3.231).rgb) * 0.070; gl_FragColor = vec4(c, 1.0); }' });
 const compMat = new THREE.ShaderMaterial({ uniforms: { tex: { value: null }, glow: { value: null }, amount: { value: 1.1 } }, vertexShader: FS_VS, depthTest: false, depthWrite: false,
@@ -293,7 +315,7 @@ function renderFrame() {
 function setGfx(mode) {
   gfx = mode; store.set('neon-gfx', mode);
   renderer.setPixelRatio(pixelRatio()); resize();
-  for (const c of G.cars) if (c.trail) c.trail.m.visible = mode === 'high';
+  for (const c of G.cars) if (c.trail) c.trail.m.visible = mode === 'high' && STYLE[mapKey].trail > 0;
   if (typeof refreshMenu === 'function') refreshMenu();
 }
 addEventListener('resize', resize); resize();
@@ -308,147 +330,26 @@ const glowTex = canvasTex(64, 64, (g, w) => { const r = g.createRadialGradient(w
 const glowMat = (color, opacity = 1) => new THREE.MeshBasicMaterial({ map: glowTex, color, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false });
 const spriteMat = (color, opacity = 1) => new THREE.SpriteMaterial({ map: glowTex, color, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false });
 
-const rnd = mulberry(7);
-/* Road: asphalt with lane dashes, one texture repeat every 16 m. */
-const roadTex = canvasTex(128, 256, (g, w, h) => {
-  g.fillStyle = '#15141f'; g.fillRect(0, 0, w, h);
-  for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(255,255,255,${0.02 + rnd() * 0.04})`; g.fillRect(rnd() * w, rnd() * h, 1, 1); }
-  g.fillStyle = 'rgba(255,255,255,.32)'; for (const x of [w / 3, 2 * w / 3]) g.fillRect(x - 1.5, 0, 3, h * 0.45);
-  g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(4, 0, 3, h); g.fillRect(w - 7, 0, 3, h);
-}, true);
-function ribbon(o0, o1, y0, y1, mat, vScale) {
-  const pos = [], uv = [], idx = [];
-  for (let i = 0; i <= NS; i++) {
-    const k = i % NS, rx = -TZ[k], rz = TX[k], v = i * SEG / vScale;
-    pos.push(PX[k] + rx * o0, y0, PZ[k] + rz * o0, PX[k] + rx * o1, y1, PZ[k] + rz * o1);
-    uv.push(0, v, 1, v);
-    if (i < NS) { const a = i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
-  }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  geo.setIndex(idx); geo.computeVertexNormals();
-  const m = new THREE.Mesh(geo, mat); scene.add(m); return m;
-}
-/* The road and ground are slightly see-through, with a mirrored city below them: it reads as a wet street. */
-ribbon(-HALF, HALF, 0, 0, new THREE.MeshBasicMaterial({ map: roadTex, side: THREE.DoubleSide, transparent: true, opacity: 0.8 }), 16).renderOrder = 2;
-/* Neon edges: a low glowing wall each side plus a soft glow on the ground. */
-const CYAN = new THREE.Color('#22e4ff'), PINK = new THREE.Color('#ff3ea5');
-ribbon(-HALF - 0.25, -HALF - 0.25, 0, 0.9, new THREE.MeshBasicMaterial({ color: CYAN, side: THREE.DoubleSide }), 10);
-ribbon(HALF + 0.25, HALF + 0.25, 0, 0.9, new THREE.MeshBasicMaterial({ color: PINK, side: THREE.DoubleSide }), 10);
-ribbon(-HALF - 0.25, -HALF - 0.25, -0.9, 0, new THREE.MeshBasicMaterial({ color: CYAN, side: THREE.DoubleSide }), 10);
-ribbon(HALF + 0.25, HALF + 0.25, -0.9, 0, new THREE.MeshBasicMaterial({ color: PINK, side: THREE.DoubleSide }), 10);
-const edgeGlow = c => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
-ribbon(-HALF - 2.4, -HALF + 1.2, 0.02, 0.02, edgeGlow(CYAN), 10).renderOrder = 3;
-ribbon(HALF - 1.2, HALF + 2.4, 0.02, 0.02, edgeGlow(PINK), 10).renderOrder = 3;
-/* Ground grid */
-const gridTex = canvasTex(128, 128, (g, w) => { g.fillStyle = '#06050c'; g.fillRect(0, 0, w, w); g.strokeStyle = 'rgba(80,90,190,.35)'; g.lineWidth = 2; g.strokeRect(1, 1, w - 2, w - 2); }, true);
-gridTex.repeat.set(60, 60);
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(2400, 2400), new THREE.MeshBasicMaterial({ map: gridTex, transparent: true, opacity: 0.88 }));
-ground.rotation.x = -Math.PI / 2; ground.position.set(60, -0.05, 150); ground.renderOrder = 1; scene.add(ground);
-/* Night sky: dark at the top, a pink city glow at the horizon, and stars. It follows the camera. */
+/* Sky: a gradient dome that follows the camera, with stars on the night map. */
 const sky = new THREE.Mesh(new THREE.SphereGeometry(850, 32, 16), new THREE.ShaderMaterial({
   side: THREE.BackSide, depthWrite: false, fog: false,
-  uniforms: { top: { value: new THREE.Color('#03020a') }, mid: { value: SKY.clone() }, glow: { value: new THREE.Color('#ff3ea5') } },
+  uniforms: { top: { value: new THREE.Color('#03020a') }, mid: { value: SKY.clone() }, glow: { value: new THREE.Color('#ff3ea5') }, glowAmt: { value: 0.16 } },
   vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-  fragmentShader: 'uniform vec3 top; uniform vec3 mid; uniform vec3 glow; varying vec3 vP; void main(){ float h = max(vP.y, 0.0); vec3 c = mix(mid, top, smoothstep(0.0, 0.5, h)); c += glow * 0.16 * exp(-h * 12.0); gl_FragColor = vec4(c, 1.0); }'
+  fragmentShader: 'uniform vec3 top; uniform vec3 mid; uniform vec3 glow; uniform float glowAmt; varying vec3 vP; void main(){ float h = max(vP.y, 0.0); vec3 c = mix(mid, top, smoothstep(0.0, 0.5, h)); c += glow * glowAmt * exp(-h * 12.0); gl_FragColor = vec4(c, 1.0); }'
 }));
 sky.renderOrder = -1; scene.add(sky);
-{
-  const n = 420, pos = new Float32Array(n * 3);
+const stars = (() => {
+  const n = 420, pos = new Float32Array(n * 3), rnd = mulberry(3);
   for (let i = 0; i < n; i++) { const a = rnd() * Math.PI * 2, y = 0.12 + rnd() * 0.88, r = Math.sqrt(1 - y * y) * 800; pos[i * 3] = Math.cos(a) * r; pos[i * 3 + 1] = y * 800; pos[i * 3 + 2] = Math.sin(a) * r; }
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  sky.add(new THREE.Points(geo, new THREE.PointsMaterial({ color: '#cfd6ff', size: 1.6, sizeAttenuation: false, fog: false, transparent: true, opacity: 0.8, depthWrite: false })));
-}
+  const pts = new THREE.Points(geo, new THREE.PointsMaterial({ color: '#cfd6ff', size: 1.6, sizeAttenuation: false, fog: false, transparent: true, opacity: 0.8, depthWrite: false }));
+  sky.add(pts); return pts;
+})();
 
-/* City: buildings with lit windows, all from one seeded random so every phone sees the same city. */
-function trackDist(x, z) { let m = 1e9; for (let i = 0; i < NS; i += 2) { const d = (PX[i] - x) ** 2 + (PZ[i] - z) ** 2; if (d < m) m = d; } return Math.sqrt(m); }
-function nearestIdx(x, z) { let m = 1e9, b = 0; for (let i = 0; i < NS; i += 2) { const d = (PX[i] - x) ** 2 + (PZ[i] - z) ** 2; if (d < m) { m = d; b = i; } } return b; }
-const winTex = canvasTex(128, 256, (g, w, h) => {
-  g.fillStyle = '#0c0b18'; g.fillRect(0, 0, w, h);
-  const cols = 8, rows = 22, cw = w / cols, rh = h / rows, tints = ['255,214,130', '127,233,255', '207,214,255', '255,120,200'];
-  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-    if (rnd() > 0.34) continue;
-    g.fillStyle = `rgba(${tints[Math.floor(rnd() * tints.length)]},${0.45 + rnd() * 0.5})`;
-    g.fillRect(c * cw + 3, r * rh + 3, cw - 6, rh - 5);
-  }
-});
-const buildings = [];
-function tryBuilding(cx, cz, w, d, h, near) {
-  const dist = trackDist(cx, cz);
-  if (dist < HALF + 7 + Math.max(w, d) * 0.72) return;
-  for (const b of buildings) if (Math.hypot(b.x - cx, b.z - cz) < (Math.max(w, d) + Math.max(b.w, b.d)) * 0.62) return;
-  const ni = nearestIdx(cx, cz), dx = PX[ni] - cx, dz = PZ[ni] - cz, dl = Math.hypot(dx, dz) || 1;
-  buildings.push({ x: cx, z: cz, w, d, h, yaw: Math.atan2(dx / dl, dz / dl), dx: dx / dl, dz: dz / dl, near });
-}
-for (let s = 0; s < L; s += 13) for (const side of [-1, 1]) {
-  if (rnd() < 0.2) continue;
-  const fr = frameAt(s), off = (HALF + 14 + rnd() * 30) * side;
-  tryBuilding(fr.x + fr.rx * off, fr.z + fr.rz * off, 10 + rnd() * 14, 10 + rnd() * 14, 14 + rnd() ** 2 * 75, true);
-}
-for (let i = 0; i < 260; i++) {
-  const a = rnd() * Math.PI * 2, r = 120 + rnd() * 560;
-  tryBuilding(60 + Math.cos(a) * r, 150 + Math.sin(a) * r, 16 + rnd() * 22, 16 + rnd() * 22, 30 + rnd() ** 2 * 110, false);
-}
-{
-  const geo = new THREE.BoxGeometry(1, 1, 1); geo.translate(0, 0.5, 0);
-  const im = new THREE.InstancedMesh(geo, new THREE.MeshBasicMaterial({ map: winTex }), buildings.length);
-  const dummy = new THREE.Object3D(), col = new THREE.Color();
-  buildings.forEach((b, i) => {
-    dummy.position.set(b.x, 0, b.z); dummy.rotation.set(0, b.yaw, 0); dummy.scale.set(b.w, b.h, b.d); dummy.updateMatrix();
-    im.setMatrixAt(i, dummy.matrix); col.setHSL(0.66 + rnd() * 0.12, 0.25, 0.55 + rnd() * 0.45); im.setColorAt(i, col);
-  });
-  scene.add(im);
-  const FLIP = new THREE.Matrix4().makeScale(1, -1, 1), m4 = new THREE.Matrix4();
-  const mirror = (src, color) => {
-    const m = new THREE.InstancedMesh(src.geometry, new THREE.MeshBasicMaterial({ map: src.material.map, color }), src.count);
-    for (let i = 0; i < src.count; i++) { src.getMatrixAt(i, m4); m.setMatrixAt(i, m4.premultiply(FLIP)); src.getColorAt(i, col); m.setColorAt(i, col); }
-    scene.add(m);
-  };
-  mirror(im, '#8a8aa8');
-  /* Neon signs on the faces that look at the road. */
-  const signs = buildings.filter(b => b.near && rnd() < 0.55);
-  const sim = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: 0xffffff }), signs.length);
-  const neon = ['#22e4ff', '#ff3ea5', '#b8ff3d', '#ffc53d', '#9b7dff', '#ff7a2f'];
-  signs.forEach((b, i) => {
-    const tall = rnd() < 0.4, sw = tall ? 1.6 + rnd() : b.w * (0.4 + rnd() * 0.4), sh = tall ? Math.min(b.h * 0.5, 8 + rnd() * 12) : 1.4 + rnd() * 1.4;
-    const y = clamp(5 + rnd() * (b.h - 8), 4, Math.max(4, b.h - sh / 2 - 1));
-    dummy.position.set(b.x + b.dx * (b.d / 2 + 0.15), y, b.z + b.dz * (b.d / 2 + 0.15)); dummy.rotation.set(0, b.yaw, 0); dummy.scale.set(sw, sh, 1); dummy.updateMatrix();
-    sim.setMatrixAt(i, dummy.matrix); sim.setColorAt(i, col.set(neon[Math.floor(rnd() * neon.length)]));
-  });
-  scene.add(sim); mirror(sim, '#9a9aaa');
-  /* Street lamps along both edges. */
-  const lamps = [], poles = [];
-  for (let s = 10; s < L; s += 34) for (const side of [-1, 1]) {
-    const fr = frameAt(s), off = side * (HALF + 1.7), x = fr.x + fr.rx * off, z = fr.z + fr.rz * off;
-    poles.push([x, z]); lamps.push(fr.x + fr.rx * (off - side * 1.4), 7.3, fr.z + fr.rz * (off - side * 1.4));
-  }
-  const pg = new THREE.BoxGeometry(0.22, 7.4, 0.22); pg.translate(0, 3.7, 0);
-  const pim = new THREE.InstancedMesh(pg, new THREE.MeshBasicMaterial({ color: '#2a2a44' }), poles.length);
-  poles.forEach(([x, z], i) => { dummy.position.set(x, 0, z); dummy.rotation.set(0, 0, 0); dummy.scale.set(1, 1, 1); dummy.updateMatrix(); pim.setMatrixAt(i, dummy.matrix); });
-  scene.add(pim);
-  const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(lamps, 3));
-  scene.add(new THREE.Points(lg, new THREE.PointsMaterial({ map: glowTex, color: '#ffd6a0', size: 5, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })));
-  const lgm = new THREE.BufferGeometry(); lgm.setAttribute('position', new THREE.Float32BufferAttribute(lamps.map((v, i) => i % 3 === 1 ? -v : v), 3));
-  scene.add(new THREE.Points(lgm, new THREE.PointsMaterial({ map: glowTex, color: '#7a6048', size: 5, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })));
-}
-
-/* Gates: neon arches over the road at the start line and each item row. */
-function placeOnTrack(obj, s, x = 0, y = 0) { const fr = frameAt(s); obj.position.set(fr.x + fr.rx * x, y, fr.z + fr.rz * x); obj.rotation.set(0, Math.atan2(fr.tx, fr.tz), 0); }
-function gate(s, color) {
-  const g = new THREE.Group(), m = new THREE.MeshBasicMaterial({ color });
-  for (const x of [-HALF - 1.2, HALF + 1.2]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.5, 8.5, 0.5), m); p.position.set(x, 4.25, 0); g.add(p); }
-  const top = new THREE.Mesh(new THREE.BoxGeometry(HALF * 2 + 2.9, 0.5, 0.5), m); top.position.y = 8.5; g.add(top);
-  placeOnTrack(g, s); scene.add(g);
-}
-gate(START, '#eef0ff');
-{
-  const chk = canvasTex(128, 16, (g, w, h) => { for (let i = 0; i < 16; i++) for (let j = 0; j < 2; j++) { g.fillStyle = (i + j) % 2 ? '#eef0ff' : '#15141f'; g.fillRect(i * 8, j * 8, 8, 8); } });
-  const line = new THREE.Mesh(new THREE.PlaneGeometry(HALF * 2, 2), new THREE.MeshBasicMaterial({ map: chk }));
-  line.rotation.x = -Math.PI / 2; const holder = new THREE.Group(); holder.add(line); line.position.y = 0.03; placeOnTrack(holder, START); scene.add(holder);
-}
-
-/* Item rows: 5 rows of 3 cubes. Each cube shows its item by color and icon, so you can choose. */
+/* ---------- world: built per map, all from a seeded random so every phone sees the same city ---------- */
+let world = null, worldTex = [], hudReady = false;
+const MAPC = { x: 60, z: 150, r: 330 };
+const PADS = [];
 const KINDS = Object.keys(ITEMS);
 const ICON_TEX = {};
 for (const k of KINDS) {
@@ -461,7 +362,6 @@ for (const k of KINDS) {
   img.src = 'data:image/svg+xml,' + encodeURIComponent(ITEMS[k].icon.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="68" height="68" ').replace(/currentColor/g, col));
   ICON_TEX[k] = tex;
 }
-const PADS = [];
 function setPadKind(p, k) {
   p.kind = k; const col = ITEMS[k].color;
   p.cube.material.color.set(col); p.edge.material.color.set(col); p.glow.material.color.set(col);
@@ -471,25 +371,257 @@ function rerollPad(p) {
   const taken = PADS.filter(q => q.row === p.row && q !== p).map(q => q.kind), free = KINDS.filter(k => !taken.includes(k));
   setPadKind(p, free[Math.floor(Math.random() * free.length)]);
 }
-{
+function ribbon(o0, o1, y0, y1, mat, vScale) {
+  const pos = [], uv = [], idx = [];
+  for (let i = 0; i <= NS; i++) {
+    const k = i % NS, rx = -TZ[k], rz = TX[k], v = i * SEG / vScale;
+    pos.push(PX[k] + rx * o0, y0, PZ[k] + rz * o0, PX[k] + rx * o1, y1, PZ[k] + rz * o1);
+    uv.push(0, v, 1, v);
+    if (i < NS) { const a = i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  geo.setIndex(idx); geo.computeVertexNormals();
+  const m = new THREE.Mesh(geo, mat); world.add(m); return m;
+}
+function trackDist(x, z) { let m = 1e9; for (let i = 0; i < NS; i += 2) { const d = (PX[i] - x) ** 2 + (PZ[i] - z) ** 2; if (d < m) m = d; } return Math.sqrt(m); }
+function nearestIdx(x, z) { let m = 1e9, b = 0; for (let i = 0; i < NS; i += 2) { const d = (PX[i] - x) ** 2 + (PZ[i] - z) ** 2; if (d < m) { m = d; b = i; } } return b; }
+function placeOnTrack(obj, s, x = 0, y = 0) { const fr = frameAt(s); obj.position.set(fr.x + fr.rx * x, y, fr.z + fr.rz * x); obj.rotation.set(0, Math.atan2(fr.tx, fr.tz), 0); }
+function gate(s, color) {
+  const g = new THREE.Group(), m = mapKey === 'city' ? new THREE.MeshLambertMaterial({ color }) : new THREE.MeshBasicMaterial({ color });
+  for (const x of [-HALF - 1.2, HALF + 1.2]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.5, 8.5, 0.5), m); p.position.set(x, 4.25, 0); g.add(p); }
+  const top = new THREE.Mesh(new THREE.BoxGeometry(HALF * 2 + 2.9, 0.5, 0.5), m); top.position.y = 8.5; g.add(top);
+  placeOnTrack(g, s); world.add(g);
+}
+function applyStyle(key) {
+  const st = STYLE[key];
+  sky.material.uniforms.top.value.set(st.sky[0]); sky.material.uniforms.mid.value.set(st.sky[1]);
+  sky.material.uniforms.glow.value.set(st.sky[2]); sky.material.uniforms.glowAmt.value = st.sky[3];
+  stars.visible = st.stars;
+  SKY.set(st.fog[0]); scene.fog.color.set(st.fog[0]); scene.fog.near = st.fog[1]; scene.fog.far = st.fog[2];
+  hemi.color.set(st.hemi[0]); hemi.groundColor.set(st.hemi[1]); hemi.intensity = st.hemi[2];
+  sun.color.set(st.sun[0]); sun.intensity = st.sun[1];
+  if (key === 'city') sun.position.set(140, 220, 90); else sun.position.set(-60, 120, 40);
+  brightMat.uniforms.lo.value = st.bloom[0]; brightMat.uniforms.hi.value = st.bloom[1]; compMat.uniforms.amount.value = st.bloom[2];
+}
+function buildWorld(key) {
+  if (world) {
+    scene.remove(world);
+    world.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => m.dispose()); });
+    worldTex.forEach(t => t.dispose());
+  }
+  world = new THREE.Group(); scene.add(world); worldTex = []; PADS.length = 0;
+  const day = key === 'city', rnd = mulberry(MAPS[key].seed);
+  const tex = (w, h, draw, repeat) => { const t = canvasTex(w, h, draw, repeat); worldTex.push(t); return t; };
+  let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+  for (let i = 0; i < NS; i++) { x0 = Math.min(x0, PX[i]); x1 = Math.max(x1, PX[i]); z0 = Math.min(z0, PZ[i]); z1 = Math.max(z1, PZ[i]); }
+  MAPC.x = (x0 + x1) / 2; MAPC.z = (z0 + z1) / 2; MAPC.r = Math.max(x1 - x0, z1 - z0) * 0.7 + 90;
+  const gateS = [START].concat([0, 1, 2, 3, 4].map(k => START + L * (k + 0.5) / 5 - 3));
+  const nearGate = s => gateS.some(g => Math.abs((((s - g) % L) + L + L / 2) % L - L / 2) < 9);
+  const dummy = new THREE.Object3D(), col = new THREE.Color();
+
+  /* Road and edges */
+  if (day) {
+    const roadTex = tex(128, 256, (g, w, h) => {
+      g.fillStyle = '#4b4e54'; g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 1400; i++) { const v = rnd(); g.fillStyle = v < 0.5 ? `rgba(255,255,255,${0.03 + rnd() * 0.05})` : `rgba(0,0,0,${0.05 + rnd() * 0.08})`; g.fillRect(rnd() * w, rnd() * h, 1.5, 1.5); }
+      g.fillStyle = 'rgba(255,255,255,.85)'; for (const x of [w / 3, 2 * w / 3]) g.fillRect(x - 1.5, 0, 3, h * 0.42);
+      g.fillStyle = '#f2f2f2'; g.fillRect(4, 0, 3, h); g.fillRect(w - 7, 0, 3, h);
+    }, true);
+    ribbon(-HALF, HALF, 0, 0, new THREE.MeshLambertMaterial({ map: roadTex, side: THREE.DoubleSide }), 16);
+    const walkTex = tex(64, 64, (g, w) => { g.fillStyle = '#b0b3b8'; g.fillRect(0, 0, w, w); g.strokeStyle = 'rgba(60,60,70,.22)'; g.lineWidth = 2; g.strokeRect(1, 1, w - 2, w - 2); }, true);
+    const walkMat = new THREE.MeshLambertMaterial({ map: walkTex, side: THREE.DoubleSide });
+    ribbon(-HALF - 5.5, -HALF - 0.3, 0.16, 0.16, walkMat, 2.6); ribbon(HALF + 0.3, HALF + 5.5, 0.16, 0.16, walkMat, 2.6);
+    /* Red and white barriers, 1 m blocks along the road. */
+    const barTex = tex(16, 64, (g, w, h) => { for (let i = 0; i < 4; i++) { g.fillStyle = i % 2 ? '#f4f4f4' : '#d8322f'; g.fillRect(0, i * 16, w, 16); } }, true);
+    const barMat = new THREE.MeshLambertMaterial({ map: barTex, side: THREE.DoubleSide });
+    ribbon(-HALF - 0.3, -HALF - 0.3, 0, 0.9, barMat, 4); ribbon(HALF + 0.3, HALF + 0.3, 0, 0.9, barMat, 4);
+    const groundTex = tex(128, 128, (g, w) => { g.fillStyle = '#878b8f'; g.fillRect(0, 0, w, w); for (let i = 0; i < 500; i++) { g.fillStyle = `rgba(0,0,0,${rnd() * 0.05})`; g.fillRect(rnd() * w, rnd() * w, 2, 2); } g.strokeStyle = 'rgba(70,70,80,.18)'; g.lineWidth = 2; g.strokeRect(1, 1, w - 2, w - 2); }, true);
+    groundTex.repeat.set(120, 120);
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(2400, 2400), new THREE.MeshLambertMaterial({ map: groundTex }));
+    ground.rotation.x = -Math.PI / 2; ground.position.set(MAPC.x, -0.05, MAPC.z); world.add(ground);
+  } else {
+    const roadTex = tex(128, 256, (g, w, h) => {
+      g.fillStyle = '#15141f'; g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(255,255,255,${0.02 + rnd() * 0.04})`; g.fillRect(rnd() * w, rnd() * h, 1, 1); }
+      g.fillStyle = 'rgba(255,255,255,.32)'; for (const x of [w / 3, 2 * w / 3]) g.fillRect(x - 1.5, 0, 3, h * 0.45);
+      g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(4, 0, 3, h); g.fillRect(w - 7, 0, 3, h);
+    }, true);
+    /* The road and ground are slightly see-through, with a mirrored city below them: it reads as a wet street. */
+    ribbon(-HALF, HALF, 0, 0, new THREE.MeshBasicMaterial({ map: roadTex, side: THREE.DoubleSide, transparent: true, opacity: 0.8 }), 16).renderOrder = 2;
+    const CYAN = new THREE.Color('#22e4ff'), PINK = new THREE.Color('#ff3ea5');
+    for (const [c, o] of [[CYAN, -HALF - 0.25], [PINK, HALF + 0.25]]) {
+      ribbon(o, o, 0, 0.9, new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide }), 10);
+      ribbon(o, o, -0.9, 0, new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide }), 10);
+    }
+    const edgeGlow = c => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+    ribbon(-HALF - 2.4, -HALF + 1.2, 0.02, 0.02, edgeGlow(CYAN), 10).renderOrder = 3;
+    ribbon(HALF - 1.2, HALF + 2.4, 0.02, 0.02, edgeGlow(PINK), 10).renderOrder = 3;
+    const gridTex = tex(128, 128, (g, w) => { g.fillStyle = '#06050c'; g.fillRect(0, 0, w, w); g.strokeStyle = 'rgba(80,90,190,.35)'; g.lineWidth = 2; g.strokeRect(1, 1, w - 2, w - 2); }, true);
+    gridTex.repeat.set(60, 60);
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(2400, 2400), new THREE.MeshBasicMaterial({ map: gridTex, transparent: true, opacity: 0.88 }));
+    ground.rotation.x = -Math.PI / 2; ground.position.set(MAPC.x, -0.05, MAPC.z); ground.renderOrder = 1; world.add(ground);
+  }
+
+  /* Buildings */
+  const buildings = [];
+  const tryBuilding = (cx, cz, w, d, h, near) => {
+    if (trackDist(cx, cz) < HALF + (day ? 9 : 7) + Math.max(w, d) * 0.72) return;
+    for (const b of buildings) if (Math.hypot(b.x - cx, b.z - cz) < (Math.max(w, d) + Math.max(b.w, b.d)) * 0.62) return;
+    const ni = nearestIdx(cx, cz), dx = PX[ni] - cx, dz = PZ[ni] - cz, dl = Math.hypot(dx, dz) || 1;
+    buildings.push({ x: cx, z: cz, w, d, h, yaw: Math.atan2(dx / dl, dz / dl), dx: dx / dl, dz: dz / dl, near });
+  };
+  for (let s = 0; s < L; s += 13) for (const side of [-1, 1]) {
+    if (rnd() < 0.2) continue;
+    const fr = frameAt(s), off = (HALF + 15 + rnd() * 30) * side;
+    tryBuilding(fr.x + fr.rx * off, fr.z + fr.rz * off, 10 + rnd() * 14, 10 + rnd() * 14, (day ? 12 : 14) + rnd() ** 2 * (day ? 55 : 75), true);
+  }
+  for (let i = 0; i < 260; i++) {
+    const a = rnd() * Math.PI * 2, r = MAPC.r * 0.4 + rnd() * 560;
+    tryBuilding(MAPC.x + Math.cos(a) * r, MAPC.z + Math.sin(a) * r, 16 + rnd() * 22, 16 + rnd() * 22, 30 + rnd() ** 2 * 110, false);
+  }
+  const bgeo = new THREE.BoxGeometry(1, 1, 1); bgeo.translate(0, 0.5, 0);
+  let im;
+  if (day) {
+    /* Daytime facades: a white wall with window rows, tinted per building. */
+    const facade = tex(128, 256, (g, w, h) => {
+      g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h);
+      const cols = 6, rows = 16, cw = w / cols, rh = h / rows;
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+        const lit = rnd();
+        g.fillStyle = lit < 0.15 ? '#9fb4c8' : lit < 0.3 ? '#4f6278' : '#33465c';
+        g.fillRect(c * cw + 4, r * rh + 4, cw - 8, rh - 7);
+        g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(c * cw + 4, r * rh + 4, (cw - 8) * 0.35, rh - 7);
+      }
+    });
+    const walls = ['#e9dfcc', '#dcc4a6', '#c8735a', '#bdb8ae', '#e6e6e1', '#d4a77c', '#a9b9c9', '#cfd6dc'];
+    im = new THREE.InstancedMesh(bgeo, new THREE.MeshLambertMaterial({ map: facade }), buildings.length);
+    buildings.forEach((b, i) => {
+      dummy.position.set(b.x, 0, b.z); dummy.rotation.set(0, b.yaw, 0); dummy.scale.set(b.w, b.h, b.d); dummy.updateMatrix();
+      im.setMatrixAt(i, dummy.matrix); im.setColorAt(i, col.set(b.near ? walls[Math.floor(rnd() * walls.length)] : b.h > 70 ? '#8fb0d0' : walls[Math.floor(rnd() * walls.length)]));
+    });
+    world.add(im);
+    /* Shop signs and billboards in normal colors. */
+    const signs = buildings.filter(b => b.near && rnd() < 0.5);
+    const sim = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshLambertMaterial({ color: 0xffffff }), signs.length);
+    const paints = ['#e94f37', '#2e86ab', '#f6c344', '#3bb273', '#ffffff', '#7b5ea7'];
+    signs.forEach((b, i) => {
+      const sw = b.w * (0.45 + rnd() * 0.35), sh = 1.3 + rnd() * 1.2;
+      dummy.position.set(b.x + b.dx * (b.d / 2 + 0.15), 3.6 + rnd() * 2, b.z + b.dz * (b.d / 2 + 0.15)); dummy.rotation.set(0, b.yaw, 0); dummy.scale.set(sw, sh, 1); dummy.updateMatrix();
+      sim.setMatrixAt(i, dummy.matrix); sim.setColorAt(i, col.set(paints[Math.floor(rnd() * paints.length)]));
+    });
+    world.add(sim);
+    /* Trees and street lamps on the sidewalks. */
+    const trees = [], poles = [];
+    for (let s = 8; s < L; s += 17) for (const side of [-1, 1]) {
+      if (rnd() < 0.2 || nearGate(s)) continue;
+      const fr = frameAt(s), off = side * (HALF + 3.4);
+      trees.push([fr.x + fr.rx * off, fr.z + fr.rz * off, 0.8 + rnd() * 0.5]);
+    }
+    for (let s = 16.5; s < L; s += 34) for (const side of [-1, 1]) {
+      if (nearGate(s)) continue;
+      const fr = frameAt(s), off = side * (HALF + 1.2);
+      poles.push([fr.x + fr.rx * off, fr.z + fr.rz * off]);
+    }
+    const tg = new THREE.CylinderGeometry(0.22, 0.3, 3, 6); tg.translate(0, 1.5, 0);
+    const cg = new THREE.IcosahedronGeometry(2.1, 0); cg.translate(0, 4.3, 0);
+    const tim = new THREE.InstancedMesh(tg, new THREE.MeshLambertMaterial({ color: '#6b4a2f' }), trees.length);
+    const cim = new THREE.InstancedMesh(cg, new THREE.MeshLambertMaterial({ color: '#ffffff' }), trees.length);
+    const greens = ['#3f8f4a', '#4fa356', '#2f7a3e', '#5aa85a'];
+    trees.forEach(([x, z, k], i) => {
+      dummy.position.set(x, 0, z); dummy.rotation.set(0, rnd() * 6.3, 0); dummy.scale.set(k, k, k); dummy.updateMatrix();
+      tim.setMatrixAt(i, dummy.matrix); cim.setMatrixAt(i, dummy.matrix); cim.setColorAt(i, col.set(greens[Math.floor(rnd() * greens.length)]));
+    });
+    world.add(tim, cim);
+    const pg = new THREE.BoxGeometry(0.18, 7, 0.18); pg.translate(0, 3.5, 0);
+    const pim = new THREE.InstancedMesh(pg, new THREE.MeshLambertMaterial({ color: '#5d636b' }), poles.length);
+    poles.forEach(([x, z], i) => { dummy.position.set(x, 0, z); dummy.rotation.set(0, 0, 0); dummy.scale.set(1, 1, 1); dummy.updateMatrix(); pim.setMatrixAt(i, dummy.matrix); });
+    world.add(pim);
+  } else {
+    const winTex = tex(128, 256, (g, w, h) => {
+      g.fillStyle = '#0c0b18'; g.fillRect(0, 0, w, h);
+      const cols = 8, rows = 22, cw = w / cols, rh = h / rows, tints = ['255,214,130', '127,233,255', '207,214,255', '255,120,200'];
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+        if (rnd() > 0.34) continue;
+        g.fillStyle = `rgba(${tints[Math.floor(rnd() * tints.length)]},${0.45 + rnd() * 0.5})`;
+        g.fillRect(c * cw + 3, r * rh + 3, cw - 6, rh - 5);
+      }
+    });
+    im = new THREE.InstancedMesh(bgeo, new THREE.MeshBasicMaterial({ map: winTex }), buildings.length);
+    buildings.forEach((b, i) => {
+      dummy.position.set(b.x, 0, b.z); dummy.rotation.set(0, b.yaw, 0); dummy.scale.set(b.w, b.h, b.d); dummy.updateMatrix();
+      im.setMatrixAt(i, dummy.matrix); col.setHSL(0.66 + rnd() * 0.12, 0.25, 0.55 + rnd() * 0.45); im.setColorAt(i, col);
+    });
+    world.add(im);
+    const FLIP = new THREE.Matrix4().makeScale(1, -1, 1), m4 = new THREE.Matrix4();
+    const mirror = (src, color) => {
+      const m = new THREE.InstancedMesh(src.geometry, new THREE.MeshBasicMaterial({ map: src.material.map, color }), src.count);
+      for (let i = 0; i < src.count; i++) { src.getMatrixAt(i, m4); m.setMatrixAt(i, m4.premultiply(FLIP)); src.getColorAt(i, col); m.setColorAt(i, col); }
+      world.add(m);
+    };
+    mirror(im, '#8a8aa8');
+    /* Neon signs on the faces that look at the road. */
+    const signs = buildings.filter(b => b.near && rnd() < 0.55);
+    const sim = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: 0xffffff }), signs.length);
+    const neon = ['#22e4ff', '#ff3ea5', '#b8ff3d', '#ffc53d', '#9b7dff', '#ff7a2f'];
+    signs.forEach((b, i) => {
+      const tall = rnd() < 0.4, sw = tall ? 1.6 + rnd() : b.w * (0.4 + rnd() * 0.4), sh = tall ? Math.min(b.h * 0.5, 8 + rnd() * 12) : 1.4 + rnd() * 1.4;
+      const y = clamp(5 + rnd() * (b.h - 8), 4, Math.max(4, b.h - sh / 2 - 1));
+      dummy.position.set(b.x + b.dx * (b.d / 2 + 0.15), y, b.z + b.dz * (b.d / 2 + 0.15)); dummy.rotation.set(0, b.yaw, 0); dummy.scale.set(sw, sh, 1); dummy.updateMatrix();
+      sim.setMatrixAt(i, dummy.matrix); sim.setColorAt(i, col.set(neon[Math.floor(rnd() * neon.length)]));
+    });
+    world.add(sim); mirror(sim, '#9a9aaa');
+    /* Street lamps along both edges. */
+    const lamps = [], poles = [];
+    for (let s = 10; s < L; s += 34) for (const side of [-1, 1]) {
+      const fr = frameAt(s), off = side * (HALF + 1.7), x = fr.x + fr.rx * off, z = fr.z + fr.rz * off;
+      poles.push([x, z]); lamps.push(fr.x + fr.rx * (off - side * 1.4), 7.3, fr.z + fr.rz * (off - side * 1.4));
+    }
+    const pg = new THREE.BoxGeometry(0.22, 7.4, 0.22); pg.translate(0, 3.7, 0);
+    const pim = new THREE.InstancedMesh(pg, new THREE.MeshBasicMaterial({ color: '#2a2a44' }), poles.length);
+    poles.forEach(([x, z], i) => { dummy.position.set(x, 0, z); dummy.rotation.set(0, 0, 0); dummy.scale.set(1, 1, 1); dummy.updateMatrix(); pim.setMatrixAt(i, dummy.matrix); });
+    world.add(pim);
+    const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(lamps, 3));
+    world.add(new THREE.Points(lg, new THREE.PointsMaterial({ map: glowTex, color: '#ffd6a0', size: 5, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })));
+    const lgm = new THREE.BufferGeometry(); lgm.setAttribute('position', new THREE.Float32BufferAttribute(lamps.map((v, i) => i % 3 === 1 ? -v : v), 3));
+    world.add(new THREE.Points(lgm, new THREE.PointsMaterial({ map: glowTex, color: '#7a6048', size: 5, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })));
+  }
+
+  /* Start line and gates */
+  gate(START, day ? '#f4f6f8' : '#eef0ff');
+  const chk = tex(128, 16, (g) => { for (let i = 0; i < 16; i++) for (let j = 0; j < 2; j++) { g.fillStyle = (i + j) % 2 ? '#eef0ff' : '#15141f'; g.fillRect(i * 8, j * 8, 8, 8); } });
+  const line = new THREE.Mesh(new THREE.PlaneGeometry(HALF * 2, 2), new THREE.MeshBasicMaterial({ map: chk }));
+  line.rotation.x = -Math.PI / 2; line.position.y = 0.03; const holder = new THREE.Group(); holder.add(line); placeOnTrack(holder, START); world.add(holder);
+
+  /* Item rows: 5 rows of 3 cubes. Each cube shows its item by color and icon, so you can choose. */
   const geo = new THREE.BoxGeometry(1.2, 1.2, 1.2), edges = new THREE.EdgesGeometry(geo);
   for (let k = 0; k < 5; k++) {
     const s = START + L * (k + 0.5) / 5;
-    gate(s - 3, k % 2 ? '#ff3ea5' : '#22e4ff');
+    gate(s - 3, day ? (k % 2 ? '#f08a24' : '#2f6fd6') : (k % 2 ? '#ff3ea5' : '#22e4ff'));
     const kinds = KINDS.slice().sort(() => Math.random() - 0.5);
     [-5, 0, 5].forEach((x, i) => {
       const g = new THREE.Group();
-      const cube = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.4, blending: THREE.AdditiveBlending, depthWrite: false }));
+      const cube = new THREE.Mesh(geo, day ? new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.75 }) : new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.4, blending: THREE.AdditiveBlending, depthWrite: false }));
       const edge = new THREE.LineSegments(edges, new THREE.LineBasicMaterial()); cube.add(edge);
       cube.position.y = 1.1; g.add(cube);
       const icon = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthWrite: false })); icon.scale.set(3.2, 3.2, 1); icon.position.y = 3.7; g.add(icon);
-      const glow = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 4.6), glowMat('#ffffff', 0.75)); glow.rotation.x = -Math.PI / 2; glow.position.y = 0.05; glow.renderOrder = 3; g.add(glow);
-      placeOnTrack(g, s, x); scene.add(g);
+      const glow = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 4.6), glowMat('#ffffff', day ? 0.5 : 0.75)); glow.rotation.x = -Math.PI / 2; glow.position.y = 0.05; glow.renderOrder = 3; g.add(glow);
+      placeOnTrack(g, s, x); world.add(g);
       const p = { s: ((s % L) + L) % L, x, g, cube, edge, icon, glow, kind: null, cool: 0, row: k };
       setPadKind(p, kinds[i]); PADS.push(p);
     });
   }
 }
+function loadMap(key) {
+  if (!MAPS[key]) key = 'neon';
+  if (key === mapKey && world) return;
+  mapKey = key; store.set('neon-map', key);
+  buildTrack(MAPS[key].ctrl); buildWorld(key); applyStyle(key);
+  if (hudReady) setupMap();
+}
+
+buildWorld(mapKey); applyStyle(mapKey);
 
 /* ---------- cars ---------- */
 function nameSprite(text, color) {
@@ -519,9 +651,11 @@ const CAR_GEO = (() => {
 const TAIL_MAT = new THREE.MeshBasicMaterial({ color: '#ff2a4a' }), HEAD_MAT = new THREE.MeshBasicMaterial({ color: '#f4f6ff' });
 const DARK_MAT = new THREE.MeshLambertMaterial({ color: '#0b0c14' });
 const GLASS_MAT = new THREE.MeshPhongMaterial({ color: '#0a0c18', specular: 0xaab4ff, shininess: 110 });
+const SHARED_GEO = new Set(Object.values(CAR_GEO)), SHARED_MAT = new Set([TAIL_MAT, HEAD_MAT, DARK_MAT, GLASS_MAT]);
 function makeCar(hex, name) {
   const g = new THREE.Group(), body = new THREE.Group(), col = new THREE.Color(hex);
-  const paint = new THREE.MeshPhongMaterial({ color: col, emissive: col.clone().multiplyScalar(0.16), specular: 0x9a9ac0, shininess: 70 });
+  const st = STYLE[mapKey];
+  const paint = new THREE.MeshPhongMaterial({ color: col, emissive: col.clone().multiplyScalar(st.emissive), specular: 0x9a9ac0, shininess: 70 });
   const neon = new THREE.MeshBasicMaterial({ color: col });
   const add = (geo, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); body.add(o); return o; };
   add(CAR_GEO.body, paint); add(CAR_GEO.cabin, GLASS_MAT);
@@ -533,8 +667,8 @@ function makeCar(hex, name) {
   for (const x of [-0.6, 0.6]) add(CAR_GEO.head, HEAD_MAT, x, 0.5, 2.38);
   g.add(body);
   const refl = body.clone(); refl.scale.y = -1; g.add(refl);
-  const under = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 6), glowMat(col, 0.85)); under.rotation.x = -Math.PI / 2; under.position.y = 0.06; under.renderOrder = 3; g.add(under);
-  const beam = new THREE.Mesh(new THREE.PlaneGeometry(4.5, 9), glowMat('#dfe6ff', 0.22)); beam.rotation.x = -Math.PI / 2; beam.position.set(0, 0.07, 6.5); beam.renderOrder = 3; g.add(beam);
+  const under = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 6), glowMat(col, st.under)); under.rotation.x = -Math.PI / 2; under.position.y = 0.06; under.renderOrder = 3; g.add(under);
+  if (st.beam) { const beam = new THREE.Mesh(new THREE.PlaneGeometry(4.5, 9), glowMat('#dfe6ff', st.beam)); beam.rotation.x = -Math.PI / 2; beam.position.set(0, 0.07, 6.5); beam.renderOrder = 3; g.add(beam); }
   const shield = new THREE.Mesh(new THREE.SphereGeometry(2.9, 18, 12), new THREE.MeshBasicMaterial({ color: '#b8ff3d', transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false }));
   shield.position.y = 0.8; shield.visible = false; g.add(shield);
   const flame = new THREE.Sprite(spriteMat('#ffc53d', 0.9)); flame.position.set(0, 0.6, -2.9); flame.scale.set(2, 2, 1); flame.visible = false; g.add(flame);
@@ -549,7 +683,7 @@ function makeTrail() {
   for (let k = 0; k < 2; k++) for (let i = 0; i < TN - 1; i++) { const a = (k * TN + i) * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.setIndex(idx);
   const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
-  m.frustumCulled = false; m.renderOrder = 4; m.visible = gfx === 'high'; scene.add(m);
+  m.frustumCulled = false; m.renderOrder = 4; m.visible = gfx === 'high' && STYLE[mapKey].trail > 0; scene.add(m);
   return { m, pos, col, hist: [] };
 }
 function updateTrail(c) {
@@ -568,7 +702,7 @@ function updateTrail(c) {
       const h = t.hist[Math.min(i, t.hist.length - 1)], cx = h[0] + h[2] * off, cz = h[1] + h[3] * off, j = (k * TN + i) * 6;
       t.pos[j] = cx + h[2] * 0.08; t.pos[j + 1] = 0.64; t.pos[j + 2] = cz + h[3] * 0.08;
       t.pos[j + 3] = cx - h[2] * 0.08; t.pos[j + 4] = 0.64; t.pos[j + 5] = cz - h[3] * 0.08;
-      const f = on * 0.75 * (1 - i / (TN - 1)) ** 1.6;
+      const f = on * STYLE[mapKey].trail * (1 - i / (TN - 1)) ** 1.6;
       t.col[j] = t.col[j + 3] = f; t.col[j + 1] = t.col[j + 4] = f * 0.1; t.col[j + 2] = t.col[j + 5] = f * 0.28;
     }
   }
@@ -646,7 +780,11 @@ function newCar(o) {
   G.cars.push(c); return c;
 }
 function clearRace() {
-  for (const c of G.cars) { scene.remove(c.mesh); if (c.trail) { scene.remove(c.trail.m); c.trail.m.geometry.dispose(); } }
+  for (const c of G.cars) {
+    scene.remove(c.mesh);
+    c.mesh.traverse(o => { if (o.geometry && !SHARED_GEO.has(o.geometry)) o.geometry.dispose(); if (o.material && !SHARED_MAT.has(o.material)) { if (o.material.map && o.material.map !== glowTex) o.material.map.dispose(); o.material.dispose(); } });
+    if (c.trail) { scene.remove(c.trail.m); c.trail.m.geometry.dispose(); c.trail.m.material.dispose(); }
+  }
   for (const p of G.sparks) scene.remove(p.obj);
   for (const m of G.mines) scene.remove(m.obj);
   G.cars = []; G.sparks = []; G.mines = []; G.me = null; G.resultsShown = false; G.doneAt = 0;
@@ -847,7 +985,7 @@ function finish(c) {
   banner('Finished ' + ordinal(place), 2200);
   setItemUi(false); c.item = null;
   if (G.online) rtWrite('PATCH', '/neon/' + R.code + '/players/' + R.uid, { fin: c.fin, lap: LAPS, t: SV }).catch(e => console.warn('Finish time not sent yet:', e.message));
-  else { const best = store.get('neon-best', 0); if (!best || c.fin < best) { store.set('neon-best', c.fin); } }
+  else { const best = store.get(bestKey(), 0); if (!best || c.fin < best) { store.set(bestKey(), c.fin); } }
   setTimeout(() => { if (G.me === c) showResults(); }, 2600);
 }
 function placeCar(c, dt) {
@@ -876,8 +1014,8 @@ function chase(c, dt, snap) {
 }
 function orbit(t) {
   const a = t * 0.06;
-  camera.position.set(60 + Math.cos(a) * 330, 150, 140 + Math.sin(a) * 330);
-  camera.lookAt(60, 0, 150);
+  camera.position.set(MAPC.x + Math.cos(a) * MAPC.r, 150, MAPC.z + Math.sin(a) * MAPC.r);
+  camera.lookAt(MAPC.x, 0, MAPC.z);
   if (camera.fov !== 60) { camera.fov = 60; camera.updateProjectionMatrix(); }
 }
 
@@ -921,7 +1059,7 @@ function setupMap() {
   mapScale = (size - 18) * dpr / Math.max(x1 - x0, z1 - z0); mapOX = map.width / 2 - (x0 + x1) / 2 * mapScale; mapOZ = map.height / 2 - (z0 + z1) / 2 * mapScale;
   mapPath = new Path2D(); for (let i = 0; i <= NS; i += 4) { const k = i % NS; const x = PX[k] * mapScale + mapOX, y = PZ[k] * mapScale + mapOZ; if (i) mapPath.lineTo(x, y); else mapPath.moveTo(x, y); } mapPath.closePath();
 }
-setupMap();
+setupMap(); hudReady = true;
 function drawMap() {
   const dpr = map.width / 108;
   mctx.clearRect(0, 0, map.width, map.height);
@@ -995,7 +1133,7 @@ function renderResults() {
     msg.textContent = host ? '' : 'Waiting for the host to start the next race.';
   } else {
     again.hidden = false; again.textContent = 'Race again'; $('resMenuBtn').textContent = 'Menu';
-    const best = store.get('neon-best', 0); msg.textContent = best ? 'Best practice time ' + fmtTime(best) : '';
+    const best = store.get(bestKey(), 0); msg.textContent = best ? 'Best on ' + MAPS[mapKey].name + ' ' + fmtTime(best) : '';
   }
 }
 function toMenu() {
@@ -1057,6 +1195,14 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => { if (e.key === 'ArrowLeft' || e.key === 'a') input.keyL = false; if (e.key === 'ArrowRight' || e.key === 'd') input.keyR = false; });
 
 /* ---------- menu ---------- */
+function mapButtons(box, onPick, locked) {
+  box.replaceChildren(...Object.keys(MAPS).map(k => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = MAPS[k].name;
+    b.setAttribute('aria-pressed', String(k === mapKey)); b.disabled = locked;
+    b.addEventListener('click', () => { if (k !== mapKey) onPick(k); });
+    return b;
+  }));
+}
 function refreshMenu() {
   $('swatches').replaceChildren(...COLORS.map(([n, hex], i) => {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'sw'; b.style.setProperty('--c', hex);
@@ -1064,8 +1210,9 @@ function refreshMenu() {
     b.addEventListener('click', () => { carIdx = i; store.set('neon-car', i); if (G.mode === 'menu') { clearRace(); menuIdle(); } refreshMenu(); $('swatches').children[i].focus(); });
     return b;
   }));
-  const best = store.get('neon-best', 0);
-  $('bestLine').hidden = !best; $('bestLine').textContent = best ? 'Best practice time ' + fmtTime(best) : '';
+  const best = store.get(bestKey(), 0);
+  $('bestLine').hidden = !best; $('bestLine').textContent = best ? 'Best on ' + MAPS[mapKey].name + ' ' + fmtTime(best) : '';
+  mapButtons($('mapSeg'), k => { loadMap(k); if (G.mode === 'menu') { clearRace(); menuIdle(); } refreshMenu(); $('mapSeg').querySelector('[aria-pressed="true"]').focus(); }, false);
   $('soundBtn').textContent = 'Sound: ' + (soundOn ? 'On' : 'Off');
   $('gfxBtn').textContent = 'Graphics: ' + (gfx === 'high' ? 'High' : 'Low');
 }
@@ -1270,7 +1417,7 @@ async function createRace() {
     let made = null;
     for (let i = 0; i < 6 && !made; i++) {
       const code = Array.from({ length: 4 }, () => CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]).join('');
-      try { await rtWrite('PUT', '/neon/' + code + '/meta', { host: a.uid, state: 'lobby', created: SV, round: 0 }); made = code; }
+      try { await rtWrite('PUT', '/neon/' + code + '/meta', { host: a.uid, state: 'lobby', created: SV, round: 0, map: mapKey }); made = code; }
       catch (e) { if (e.status !== 401) throw e; /* that code is taken, try another */ }
     }
     if (!made) throw new Error('no free code');
@@ -1310,6 +1457,13 @@ function renderLobby() {
     const tm = document.createElement('span'); tm.className = 'tm'; tm.textContent = p.id === meta.host ? 'Host' : p.round === meta.round && meta.state === 'countdown' && !p.fin && serverNow() - (meta.go || 0) < 240000 ? 'Racing' : 'Ready';
     li.append(rk, dot, nm, tm); return li;
   }));
+  const roomMap = MAPS[meta.map] ? meta.map : 'neon';
+  if (roomMap !== mapKey && G.mode === 'menu') { loadMap(roomMap); clearRace(); menuIdle(); }
+  const lm = $('lobbyMap');
+  if (lm.dataset.map !== roomMap || lm.dataset.host !== String(host)) {
+    lm.dataset.map = roomMap; lm.dataset.host = String(host);
+    mapButtons(lm, k => { rtWrite('PATCH', '/neon/' + R.code + '/meta', { map: k }).catch(() => onMsg('Could not change the map. Try again.')); }, !host);
+  }
   const startBtn = $('startBtn'); startBtn.hidden = !host; startBtn.disabled = ps.length < 2;
   if (!$('onLobby').hidden && $('online').hidden === false) {
     const t = $('onMsg').textContent;
@@ -1327,7 +1481,7 @@ function startOnlineRace(meta) {
   R.round = meta.round;
   const goAtServer = meta.go + 3500, goAt = performance.now() + (goAtServer - serverNow());
   if (goAt - performance.now() < -1500) return; /* joined too late for this one: wait for the next race */
-  clearRace(); G.online = true;
+  clearRace(); loadMap(MAPS[meta.map] ? meta.map : 'neon'); G.online = true;
   /* Same grid order on every phone: players sorted by id. */
   const ids = roomPlayers().filter(p => fresh(p)).map(p => p.id);
   if (!ids.includes(R.uid)) ids.push(R.uid);
