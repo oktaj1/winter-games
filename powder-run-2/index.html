@@ -83,6 +83,9 @@ button.cta{border:0;font-family:inherit;cursor:pointer}
 .tic-big{display:flex;justify-content:center;gap:6px;margin:4px 0 14px}
 .tic-big .tic-ic{width:36px;height:26px}
 .tic-big .tic-ic.empty{opacity:.25}
+.tic-big{flex-wrap:wrap;align-items:center}
+.tic-big .tic-count{font-size:32px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink);line-height:1}
+.tic-big.many .tic-ic{width:48px;height:35px}
 #adView{position:absolute;inset:0;z-index:9;background:#000;display:grid;place-items:center;color:#fff;text-align:center}
 #adView[hidden]{display:none}
 #adBox{position:absolute;inset:0;display:grid;place-items:center}
@@ -1113,11 +1116,16 @@ function renderTickets() {
   $('ticketVal').textContent = tk.n;
   $('ticketChip').setAttribute('aria-label', tk.n + ' ski passes' + (full ? '' : ', next one in ' + ticketWait()));
   $('ticketVal2').textContent = tk.n; $('ticketWord').textContent = tk.n === 1 ? 'ski pass' : 'ski passes'; $('ticketTimer2').textContent = wait ? '\u00b7 ' + wait : '';
-  $('ticketNext').textContent = full ? 'All passes are full.' : 'Next free pass in ' + ticketWait() + '.';
-  const big = $('ticketBig'), want = Math.max(TICKET_MAX, tk.n);
-  if (big.childElementCount !== want || big.dataset.n !== String(tk.n)) {
+  $('ticketNext').textContent = tk.n > TICKET_MAX ? 'Includes ' + (tk.n - TICKET_MAX) + ' bonus ' + (tk.n - TICKET_MAX === 1 ? 'pass' : 'passes') + ' from ads.' : full ? 'All passes are full.' : 'Next free pass in ' + ticketWait() + '.';
+  /* Up to 5: one ticket per slot. Above 5 (bonus passes from ads): one big ticket and the count, so it fits any number. */
+  const big = $('ticketBig');
+  if (big.dataset.n !== String(tk.n)) {
     big.dataset.n = tk.n;
-    big.replaceChildren(...Array.from({ length: want }, (_, i) => { const t = $('ticketChip').querySelector('.tic-ic').cloneNode(true); t.classList.toggle('empty', i >= tk.n); return t; }));
+    const icon = () => $('ticketChip').querySelector('.tic-ic').cloneNode(true);
+    const many = tk.n > TICKET_MAX;
+    big.classList.toggle('many', many);
+    if (many) big.replaceChildren(icon(), Object.assign(document.createElement('span'), { className: 'tic-count', textContent: '\u00d7 ' + tk.n }));
+    else big.replaceChildren(...Array.from({ length: TICKET_MAX }, (_, i) => { const t = icon(); t.classList.toggle('empty', i >= tk.n); return t; }));
   }
 }
 function openTickets(empty) {
