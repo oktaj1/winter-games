@@ -292,6 +292,7 @@ button.cta[disabled]{opacity:.6;cursor:default}
       <div class="tic-big" id="ticketBig" aria-hidden="true"></div>
       <p class="entry-sub" id="ticketNext"></p>
       <button type="button" class="cta" id="adBtn">Watch an ad for +3 passes</button>
+      <button type="button" class="cta" id="claimBtn" hidden disabled>Claim +3 passes</button>
       <p class="lb-msg" id="ticketMsg" role="status"></p>
       <button type="button" class="link" id="ticketClose">Close</button>
     </div>
@@ -1133,7 +1134,7 @@ function openTickets(empty) {
   $('ticketMsg').textContent = ''; $('ticketMsg').classList.remove('bad');
   renderTickets(); show('tickets', true); setTimeout(() => $('adBtn').focus(), 50);
 }
-function closeTickets() { if (!adBusy) show('tickets', false); }
+function closeTickets() { if (!adBusy || claim) show('tickets', false); }
 function ticketMsg(text, bad) { const m = $('ticketMsg'); m.textContent = text; m.classList.toggle('bad', !!bad); }
 let sdkLoad = null;
 function loadSdk() {
@@ -1179,21 +1180,33 @@ function applixirAd() {
     } catch (err) { console.warn('Ad error', err); finish('none'); }
   });
 }
-/* Opens the ad page in a new tab. Must run inside the tap, before any await, or the browser blocks it. */
+/* Opens the ad page in a new tab. Must run inside the tap, before any await, or the browser blocks it.
+   Phones send quick blur/focus and visibility events when a tab opens, so we do not guess from them.
+   Instead the Claim button unlocks minSeconds after the ad opened, and the player taps it when back. */
+let claim = null;
 function directLinkAd() {
   return new Promise(ok => {
-    const opened = Date.now();
     const w = window.open(ADS.directLink, '_blank');
     if (!w) { ok('blocked'); return; }
     try { w.opener = null; } catch (err) { /* the ad page is on another site */ }
-    ticketMsg('The ad opened in a new tab. Come back here after ' + ADS.minSeconds + ' seconds.');
-    let away = false, over = false;
-    const finish = res => { if (over) return; over = true; clearTimeout(giveUp); document.removeEventListener('visibilitychange', onVis); window.removeEventListener('blur', onAway); window.removeEventListener('focus', onBack); ok(res); };
-    const onAway = () => { away = true; };
-    const onBack = () => { if (!away) return; finish((Date.now() - opened) / 1000 >= ADS.minSeconds ? 'complete' : 'skipped'); };
-    const onVis = () => { if (document.hidden) onAway(); else onBack(); };
-    const giveUp = setTimeout(() => finish(away ? 'skipped' : 'none'), 5 * 60 * 1000);
-    document.addEventListener('visibilitychange', onVis); window.addEventListener('blur', onAway); window.addEventListener('focus', onBack);
+    const opened = Date.now(), btn = $('claimBtn');
+    $('adBtn').hidden = true; btn.hidden = false; btn.disabled = true;
+    ticketMsg('Look at the ad, then close its tab and come back here.');
+    const tick = () => {
+      const left = Math.ceil(ADS.minSeconds - (Date.now() - opened) / 1000);
+      if (left > 0) { btn.disabled = true; btn.textContent = 'Claim +' + AD_GIFT + ' passes in ' + left; }
+      else { btn.disabled = false; btn.textContent = 'Claim +' + AD_GIFT + ' passes'; }
+    };
+    tick();
+    const iv = setInterval(tick, 250);
+    const onVis = () => { if (!document.hidden) tick(); };
+    document.addEventListener('visibilitychange', onVis);
+    claim = () => {
+      if ((Date.now() - opened) / 1000 < ADS.minSeconds) return;
+      clearInterval(iv); document.removeEventListener('visibilitychange', onVis);
+      claim = null; btn.hidden = true; btn.disabled = true; $('adBtn').hidden = false;
+      ok('complete');
+    };
   });
 }
 async function watchAd() {
@@ -1207,7 +1220,7 @@ async function watchAd() {
   } catch (err) { console.warn('Ad load failed', err); res = 'none'; }
   adBusy = false; $('adBtn').disabled = false;
   if (res === 'complete') { addTickets(AD_GIFT); ticketMsg('+' + AD_GIFT + ' passes. Have fun!'); setTimeout(() => { if (!$('ticketView').classList.contains('off')) show('tickets', false); }, 1100); }
-  else if (res === 'skipped') ticketMsg(ADS.directLink ? 'Stay on the ad for ' + ADS.minSeconds + ' seconds to get passes.' : 'Watch the ad to the end to get passes.', true);
+  else if (res === 'skipped') ticketMsg('Watch the ad to the end to get passes.', true);
   else if (res === 'blocked') ticketMsg('Your browser blocked the ad tab. Allow pop-ups for this site and tap again.', true);
   else ticketMsg('No ad right now. Turn off any ad blocker, or try again in a minute.', true);
 }
@@ -1802,6 +1815,7 @@ function start(data) {
   $('ticketChip').addEventListener('click', () => openTickets(false));
   $('ticketClose').addEventListener('click', closeTickets);
   $('adBtn').addEventListener('click', watchAd);
+  $('claimBtn').addEventListener('click', () => { if (claim) claim(); });
   renderTickets(); setInterval(() => { if (S.state !== 'play') renderTickets(); }, 1000);
   $('buyBtn').addEventListener('click', buySelected);
   document.querySelectorAll('[data-shop]').forEach(b => b.addEventListener('click', () => { shopTab = b.dataset.shop; shopSel = null; $('shopMsg').textContent = ''; renderShop(); }));
