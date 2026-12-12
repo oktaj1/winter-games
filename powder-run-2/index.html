@@ -86,6 +86,14 @@ button.cta{border:0;font-family:inherit;cursor:pointer}
 .tic-big{flex-wrap:wrap;align-items:center}
 .tic-big .tic-count{font-size:32px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink);line-height:1}
 .tic-big.many .tic-ic{width:48px;height:35px}
+#rewardView{z-index:8;background:var(--scrim)}
+.reward-plus{font-size:72px;font-weight:700;line-height:1;letter-spacing:-.03em;margin:8px 0 4px;font-variant-numeric:tabular-nums}
+.reward-tics{display:flex;justify-content:center;gap:10px;margin:10px 0 14px}
+.reward-tics .tic-ic{width:48px;height:35px;animation:ticPop 320ms cubic-bezier(.2,1.4,.4,1) both}
+.reward-tics .tic-ic:nth-child(2){animation-delay:110ms}
+.reward-tics .tic-ic:nth-child(3){animation-delay:220ms}
+@keyframes ticPop{from{opacity:0;transform:translateY(10px) scale(.6)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.reward-tics .tic-ic{animation:none}}
 #adView{position:absolute;inset:0;z-index:9;background:#000;display:grid;place-items:center;color:#fff;text-align:center}
 #adView[hidden]{display:none}
 #adBox{position:absolute;inset:0;display:grid;place-items:center}
@@ -295,6 +303,17 @@ button.cta[disabled]{opacity:.6;cursor:default}
       <button type="button" class="cta" id="claimBtn" hidden disabled>Claim +3 passes</button>
       <p class="lb-msg" id="ticketMsg" role="status"></p>
       <button type="button" class="link" id="ticketClose">Close</button>
+    </div>
+  </div>
+  <div class="overlay off" id="rewardView" hidden>
+    <div class="card" role="dialog" aria-modal="true" aria-labelledby="rewardTitle">
+      <span class="tag">Reward granted</span>
+      <div class="reward-plus" id="rewardTitle">+3</div>
+      <div class="lbl" style="font-size:17px">ski passes</div>
+      <div class="reward-tics" id="rewardTics" aria-hidden="true"></div>
+      <p class="entry-sub" id="rewardTotal" role="status"></p>
+      <button type="button" class="cta" id="rewardRide">Ride now</button>
+      <div><button type="button" class="link" id="rewardClose">Close</button></div>
     </div>
   </div>
   <div id="adView" hidden><div id="adBox"></div></div>
@@ -1209,6 +1228,20 @@ function directLinkAd() {
     };
   });
 }
+/* Big, clear confirmation after an ad pays out. */
+function showReward() {
+  $('rewardTitle').textContent = '+' + AD_GIFT;
+  $('rewardTics').replaceChildren(...Array.from({ length: AD_GIFT }, () => $('ticketChip').querySelector('.tic-ic').cloneNode(true)));
+  $('rewardTotal').textContent = 'You now have ' + tk.n + ' ski ' + (tk.n === 1 ? 'pass' : 'passes') + '.';
+  show('tickets', false); show('reward', true);
+  tone(660, 0.12, 'triangle', 0.05, true); setTimeout(() => tone(880, 0.16, 'triangle', 0.05, true), 110); setTimeout(() => tone(1175, 0.22, 'triangle', 0.045, true), 220);
+  buzz(40);
+  setTimeout(() => $('rewardRide').focus(), 60);
+}
+function closeReward(ride) {
+  show('reward', false);
+  if (ride && (S.state === 'ready' || S.state === 'over')) setTimeout(() => act(1), 260);
+}
 async function watchAd() {
   if (adBusy) return;
   adBusy = true; $('adBtn').disabled = true; ticketMsg(ADS.directLink ? 'Opening the ad...' : 'Loading ad...');
@@ -1219,7 +1252,7 @@ async function watchAd() {
     else res = await testAd();
   } catch (err) { console.warn('Ad load failed', err); res = 'none'; }
   adBusy = false; $('adBtn').disabled = false;
-  if (res === 'complete') { addTickets(AD_GIFT); ticketMsg('+' + AD_GIFT + ' passes. Have fun!'); setTimeout(() => { if (!$('ticketView').classList.contains('off')) show('tickets', false); }, 1100); }
+  if (res === 'complete') { addTickets(AD_GIFT); ticketMsg(''); showReward(); }
   else if (res === 'skipped') ticketMsg('Watch the ad to the end to get passes.', true);
   else if (res === 'blocked') ticketMsg('Your browser blocked the ad tab. Allow pop-ups for this site and tap again.', true);
   else ticketMsg('No ad right now. Turn off any ad blocker, or try again in a minute.', true);
@@ -1227,7 +1260,7 @@ async function watchAd() {
 
 function begin() { S.R = RIDERS[riderKey]; S.rk = riderKey; S.state = 'play'; S.vy = 140 * k; $('hud').hidden = false; $('pads').hidden = false; tone(520, 0.12, 'sine', 0.05, true); }
 function act(side = 1) {
-  if (raceOpen || R.counting || !$('shopView').hidden || !$('missionsView').hidden || !$('ticketView').hidden || !$('adView').hidden) return;
+  if (raceOpen || R.counting || !$('shopView').hidden || !$('missionsView').hidden || !$('ticketView').hidden || !$('adView').hidden || !$('rewardView').hidden) return;
   if (S.state === 'ready') { if (R.code) return; if (!useTicket()) { openTickets(true); return; } show('start', false); begin(); }
   else if (S.state === 'play' && S.air > 0) {
     if (S.trickT - S.trickA < 1.2 && S.trickT < Math.PI * 6 - 0.1) { if (S.trickT === 0) S.trickDir = side; S.trickT += Math.PI * 2; tone(500 + S.trickT * 40, 0.1, 'triangle', 0.04, true); }
@@ -1235,7 +1268,7 @@ function act(side = 1) {
   else if (S.state === 'over' && !R.code && !entryOpen && !lbOpen && performance.now() - S.overAt > 450) { if (!useTicket()) { openTickets(true); return; } show('over', false); setEntry(false); entryMsg(''); reset(); begin(); }
 }
 function show(which, on) {
-  const el = { start: 'startView', lb: 'lbView', race: 'raceView', shop: 'shopView', missions: 'missionsView', tickets: 'ticketView' }[which] ? $({ start: 'startView', lb: 'lbView', race: 'raceView', shop: 'shopView', missions: 'missionsView', tickets: 'ticketView' }[which]) : $('overView');
+  const el = { start: 'startView', lb: 'lbView', race: 'raceView', shop: 'shopView', missions: 'missionsView', tickets: 'ticketView', reward: 'rewardView' }[which] ? $({ start: 'startView', lb: 'lbView', race: 'raceView', shop: 'shopView', missions: 'missionsView', tickets: 'ticketView', reward: 'rewardView' }[which]) : $('overView');
   if (on) { el.hidden = false; requestAnimationFrame(() => el.classList.remove('off')); }
   else { el.classList.add('off'); setTimeout(() => { if (el.classList.contains('off')) el.hidden = true; }, 220); }
 }
@@ -1757,7 +1790,7 @@ function start(data) {
   resize();
   window.addEventListener('resize', resize);
   $('stage').addEventListener('pointerdown', e => {
-    if (e.target.closest('.card') || lbOpen || raceOpen || R.counting || !$('shopView').hidden || !$('missionsView').hidden || !$('ticketView').hidden || !$('adView').hidden) return;
+    if (e.target.closest('.card') || lbOpen || raceOpen || R.counting || !$('shopView').hidden || !$('missionsView').hidden || !$('ticketView').hidden || !$('adView').hidden || !$('rewardView').hidden) return;
     e.preventDefault();
     const side = e.clientX < innerWidth / 2 ? -1 : 1;
     if (S.state === 'play') { held.set(e.pointerId, side); try { $('stage').setPointerCapture(e.pointerId); } catch (err) { /* capture unsupported */ } }
@@ -1795,6 +1828,7 @@ function start(data) {
       return;
     }
     if (!$('adView').hidden) return;
+    if (!$('rewardView').hidden) { if (e.code === 'Escape') closeReward(false); return; }
     if (!$('ticketView').hidden) { if (e.code === 'Escape') closeTickets(); return; }
     if (entryOpen) return;
     if (lbOpen) { if (e.code === 'Escape') closeLb(); return; }
@@ -1816,6 +1850,8 @@ function start(data) {
   $('ticketClose').addEventListener('click', closeTickets);
   $('adBtn').addEventListener('click', watchAd);
   $('claimBtn').addEventListener('click', () => { if (claim) claim(); });
+  $('rewardRide').addEventListener('click', () => closeReward(true));
+  $('rewardClose').addEventListener('click', () => closeReward(false));
   renderTickets(); setInterval(() => { if (S.state !== 'play') renderTickets(); }, 1000);
   $('buyBtn').addEventListener('click', buySelected);
   document.querySelectorAll('[data-shop]').forEach(b => b.addEventListener('click', () => { shopTab = b.dataset.shop; shopSel = null; $('shopMsg').textContent = ''; renderShop(); }));
