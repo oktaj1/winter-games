@@ -184,7 +184,7 @@ button.cta[disabled]{opacity:.6;cursor:default}
   <div class="pads" id="pads" hidden><div class="pad" id="padL"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M16 5l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="pad" id="padR"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M10 5l8 8-8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
   <div class="overlay" id="startView">
     <div class="card">
-      <div class="metarow"><span class="wallet" aria-label="Your coins"><svg class="coin-ic" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="var(--accent-2)" stroke="var(--coin-edge)" stroke-width="1.6"/><circle cx="10" cy="10" r="5" fill="none" stroke="var(--coin-edge)" stroke-width="1.2"/></svg><b id="walletVal">0</b></span><button type="button" class="btn3 tickets" id="ticketChip" aria-label="Ski tickets"><svg class="tic-ic" viewBox="0 0 22 16" aria-hidden="true"><path d="M2 2h18v4a2 2 0 0 0 0 4v4H2v-4a2 2 0 0 0 0-4z" fill="var(--ice)" stroke="var(--ink)" stroke-width="1.4" stroke-linejoin="round"/><path d="M14 3v10" stroke="#fff" stroke-width="1.4" stroke-dasharray="2 2"/></svg><span id="ticketVal">5</span></button><span class="metabtns"><button type="button" class="btn3" id="missionsBtn">Missions <span id="missionsCount">0/3</span></button><button type="button" class="btn3" id="shopBtn">Shop</button></span></div>
+      <div class="metarow"><span class="wallet" aria-label="Your coins"><svg class="coin-ic" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="var(--accent-2)" stroke="var(--coin-edge)" stroke-width="1.6"/><circle cx="10" cy="10" r="5" fill="none" stroke="var(--coin-edge)" stroke-width="1.2"/></svg><b id="walletVal">0</b></span><button type="button" class="btn3 tickets" id="ticketChip" aria-label="Ski passes"><svg class="tic-ic" viewBox="0 0 22 16" aria-hidden="true"><path d="M2 2h18v4a2 2 0 0 0 0 4v4H2v-4a2 2 0 0 0 0-4z" fill="var(--ice)" stroke="var(--ink)" stroke-width="1.4" stroke-linejoin="round"/><path d="M14 3v10" stroke="#fff" stroke-width="1.4" stroke-dasharray="2 2"/></svg><span id="ticketVal">5</span></button><span class="metabtns"><button type="button" class="btn3" id="missionsBtn">Missions <span id="missionsCount">0/3</span></button><button type="button" class="btn3" id="shopBtn">Shop</button></span></div>
       <h1>Powder Run 2</h1>
       <div class="by">by DAU</div>
       <p class="sub">Hold a side to steer, both to tuck. Tap in the air to spin. Grab power-ups!</p>
@@ -284,11 +284,11 @@ button.cta[disabled]{opacity:.6;cursor:default}
   </div>
   <div class="overlay off" id="ticketView" hidden>
     <div class="card" role="dialog" aria-modal="true" aria-labelledby="ticketTitle">
-      <h2 id="ticketTitle" style="margin:0 0 4px;font-size:28px;letter-spacing:-.02em">Ski tickets</h2>
-      <p class="entry-sub" id="ticketSub">Each run uses 1 ticket.</p>
+      <h2 id="ticketTitle" style="margin:0 0 4px;font-size:28px;letter-spacing:-.02em">Ski passes</h2>
+      <p class="entry-sub" id="ticketSub">Each run uses 1 pass.</p>
       <div class="tic-big" id="ticketBig" aria-hidden="true"></div>
       <p class="entry-sub" id="ticketNext"></p>
-      <button type="button" class="cta" id="adBtn">Watch an ad for +3</button>
+      <button type="button" class="cta" id="adBtn">Watch an ad for +3 passes</button>
       <p class="lb-msg" id="ticketMsg" role="status"></p>
       <button type="button" class="link" id="ticketClose">Close</button>
     </div>
@@ -312,7 +312,7 @@ button.cta[disabled]{opacity:.6;cursor:default}
       </form>
       <p class="entry-msg" id="entryMsg" role="status"></p>
       <div id="afterRun">
-        <p class="ticketrow" id="ticketRow"><svg class="tic-ic" viewBox="0 0 22 16" aria-hidden="true"><path d="M2 2h18v4a2 2 0 0 0 0 4v4H2v-4a2 2 0 0 0 0-4z" fill="var(--ice)" stroke="var(--ink)" stroke-width="1.4" stroke-linejoin="round"/><path d="M14 3v10" stroke="#fff" stroke-width="1.4" stroke-dasharray="2 2"/></svg><span><b id="ticketVal2">5</b> <span id="ticketWord">tickets</span> left</span><span id="ticketTimer2"></span></p>
+        <p class="ticketrow" id="ticketRow"><svg class="tic-ic" viewBox="0 0 22 16" aria-hidden="true"><path d="M2 2h18v4a2 2 0 0 0 0 4v4H2v-4a2 2 0 0 0 0-4z" fill="var(--ice)" stroke="var(--ink)" stroke-width="1.4" stroke-linejoin="round"/><path d="M14 3v10" stroke="#fff" stroke-width="1.4" stroke-dasharray="2 2"/></svg><span><b id="ticketVal2">5</b> <span id="ticketWord">ski passes</span> left</span><span id="ticketTimer2"></span></p>
         <button type="button" class="cta" id="againBtn"><span class="finger" aria-hidden="true"></span>Ride again</button>
         <div><button type="button" class="link" id="changeRide">Change ride or stage</button><button type="button" class="link" data-lb-open hidden>Leaderboard</button></div>
       </div>
@@ -1108,9 +1108,9 @@ function renderTickets() {
   ticketsNow();
   const full = tk.n >= TICKET_MAX, wait = full ? '' : '+1 in ' + ticketWait();
   $('ticketVal').textContent = tk.n;
-  $('ticketChip').setAttribute('aria-label', tk.n + ' ski tickets' + (full ? '' : ', next one in ' + ticketWait()));
-  $('ticketVal2').textContent = tk.n; $('ticketWord').textContent = tk.n === 1 ? 'ticket' : 'tickets'; $('ticketTimer2').textContent = wait ? '\u00b7 ' + wait : '';
-  $('ticketNext').textContent = full ? 'All tickets are full.' : 'Next free ticket in ' + ticketWait() + '.';
+  $('ticketChip').setAttribute('aria-label', tk.n + ' ski passes' + (full ? '' : ', next one in ' + ticketWait()));
+  $('ticketVal2').textContent = tk.n; $('ticketWord').textContent = tk.n === 1 ? 'ski pass' : 'ski passes'; $('ticketTimer2').textContent = wait ? '\u00b7 ' + wait : '';
+  $('ticketNext').textContent = full ? 'All passes are full.' : 'Next free pass in ' + ticketWait() + '.';
   const big = $('ticketBig'), want = Math.max(TICKET_MAX, tk.n);
   if (big.childElementCount !== want || big.dataset.n !== String(tk.n)) {
     big.dataset.n = tk.n;
@@ -1118,7 +1118,7 @@ function renderTickets() {
   }
 }
 function openTickets(empty) {
-  $('ticketSub').textContent = empty ? 'You are out of tickets. Watch a short ad or wait for a free one.' : 'Each run uses 1 ticket. Races with friends are free.';
+  $('ticketSub').textContent = empty ? 'You are out of ski passes. Watch a short ad or wait for a free one.' : 'Each run uses 1 pass. Races with friends are free.';
   $('ticketMsg').textContent = ''; $('ticketMsg').classList.remove('bad');
   renderTickets(); show('tickets', true); setTimeout(() => $('adBtn').focus(), 50);
 }
@@ -1177,8 +1177,8 @@ async function watchAd() {
     else res = await testAd();
   } catch (err) { console.warn('Ad load failed', err); res = 'none'; }
   adBusy = false; $('adBtn').disabled = false;
-  if (res === 'complete') { addTickets(AD_GIFT); ticketMsg('+' + AD_GIFT + ' tickets. Have fun!'); setTimeout(() => { if (!$('ticketView').classList.contains('off')) show('tickets', false); }, 1100); }
-  else if (res === 'skipped') ticketMsg('Watch the ad to the end to get tickets.', true);
+  if (res === 'complete') { addTickets(AD_GIFT); ticketMsg('+' + AD_GIFT + ' passes. Have fun!'); setTimeout(() => { if (!$('ticketView').classList.contains('off')) show('tickets', false); }, 1100); }
+  else if (res === 'skipped') ticketMsg('Watch the ad to the end to get passes.', true);
   else ticketMsg('No ad right now. Turn off any ad blocker, or try again in a minute.', true);
 }
 
