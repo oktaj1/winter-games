@@ -75,7 +75,19 @@ button.cta{border:0;font-family:inherit;cursor:pointer}
 .stages .rider small{width:100%}
 #lbView{z-index:5;background:var(--scrim)}
 .lb-link{padding-top:6px}
-#shopView,#missionsView{z-index:6;background:var(--scrim)}
+#shopView,#missionsView,#ticketView{z-index:6;background:var(--scrim)}
+.tickets{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.tic-ic{width:22px;height:16px;flex:none}
+.ticketrow{display:flex;justify-content:center;align-items:center;gap:8px;margin:0 0 12px;font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ticketrow b{color:var(--ink)}
+.tic-big{display:flex;justify-content:center;gap:6px;margin:4px 0 14px}
+.tic-big .tic-ic{width:36px;height:26px}
+.tic-big .tic-ic.empty{opacity:.25}
+#adView{position:absolute;inset:0;z-index:9;background:#000;display:grid;place-items:center;color:#fff;text-align:center}
+#adView[hidden]{display:none}
+#adBox{position:absolute;inset:0;display:grid;place-items:center}
+.adtest{font-size:15px;line-height:1.5;padding:24px}
+.adtest b{display:block;font-size:48px;font-variant-numeric:tabular-nums;margin-top:8px}
 .metarow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-6px 0 10px}
 .wallet{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums}
 .coin-ic{width:20px;height:20px;flex:none}
@@ -156,6 +168,7 @@ button.cta[disabled]{opacity:.6;cursor:default}
 .rows li.sk span{display:block;height:12px;border-radius:6px;background:var(--edge);animation:pulse 1.2s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.45}}
 .lb-msg{margin:10px 0 0;font-size:14px;color:var(--muted);min-height:20px}
+.lb-msg.bad{color:var(--danger)}
 @media (prefers-reduced-motion:reduce){.rows li.sk span{animation:none}}
 @media (max-height:720px){h1{font-size:36px}.card{padding:18px 18px 14px}.sub{margin-bottom:12px}.riders{margin-bottom:12px}.rider svg{width:34px;height:34px}}
 @media (prefers-reduced-motion:reduce){.overlay,.card,.chip,.rider,.pad{transition:none}}
@@ -171,7 +184,7 @@ button.cta[disabled]{opacity:.6;cursor:default}
   <div class="pads" id="pads" hidden><div class="pad" id="padL"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M16 5l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="pad" id="padR"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M10 5l8 8-8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
   <div class="overlay" id="startView">
     <div class="card">
-      <div class="metarow"><span class="wallet" aria-label="Your coins"><svg class="coin-ic" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="var(--accent-2)" stroke="var(--coin-edge)" stroke-width="1.6"/><circle cx="10" cy="10" r="5" fill="none" stroke="var(--coin-edge)" stroke-width="1.2"/></svg><b id="walletVal">0</b></span><span class="metabtns"><button type="button" class="btn3" id="missionsBtn">Missions <span id="missionsCount">0/3</span></button><button type="button" class="btn3" id="shopBtn">Shop</button></span></div>
+      <div class="metarow"><span class="wallet" aria-label="Your coins"><svg class="coin-ic" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="var(--accent-2)" stroke="var(--coin-edge)" stroke-width="1.6"/><circle cx="10" cy="10" r="5" fill="none" stroke="var(--coin-edge)" stroke-width="1.2"/></svg><b id="walletVal">0</b></span><button type="button" class="btn3 tickets" id="ticketChip" aria-label="Ski tickets"><svg class="tic-ic" viewBox="0 0 22 16" aria-hidden="true"><path d="M2 2h18v4a2 2 0 0 0 0 4v4H2v-4a2 2 0 0 0 0-4z" fill="var(--ice)" stroke="var(--ink)" stroke-width="1.4" stroke-linejoin="round"/><path d="M14 3v10" stroke="#fff" stroke-width="1.4" stroke-dasharray="2 2"/></svg><span id="ticketVal">5</span></button><span class="metabtns"><button type="button" class="btn3" id="missionsBtn">Missions <span id="missionsCount">0/3</span></button><button type="button" class="btn3" id="shopBtn">Shop</button></span></div>
       <h1>Powder Run 2</h1>
       <div class="by">by DAU</div>
       <p class="sub">Hold a side to steer, both to tuck. Tap in the air to spin. Grab power-ups!</p>
@@ -269,6 +282,18 @@ button.cta[disabled]{opacity:.6;cursor:default}
       <button type="button" class="cta" id="missionsClose">Close</button>
     </div>
   </div>
+  <div class="overlay off" id="ticketView" hidden>
+    <div class="card" role="dialog" aria-modal="true" aria-labelledby="ticketTitle">
+      <h2 id="ticketTitle" style="margin:0 0 4px;font-size:28px;letter-spacing:-.02em">Ski tickets</h2>
+      <p class="entry-sub" id="ticketSub">Each run uses 1 ticket.</p>
+      <div class="tic-big" id="ticketBig" aria-hidden="true"></div>
+      <p class="entry-sub" id="ticketNext"></p>
+      <button type="button" class="cta" id="adBtn">Watch an ad for +3</button>
+      <p class="lb-msg" id="ticketMsg" role="status"></p>
+      <button type="button" class="link" id="ticketClose">Close</button>
+    </div>
+  </div>
+  <div id="adView" hidden><div id="adBox"></div></div>
   <div class="countdown" id="countdown" hidden aria-live="assertive"></div>
   <div class="overlay off" id="overView" hidden>
     <div class="card">
@@ -287,6 +312,7 @@ button.cta[disabled]{opacity:.6;cursor:default}
       </form>
       <p class="entry-msg" id="entryMsg" role="status"></p>
       <div id="afterRun">
+        <p class="ticketrow" id="ticketRow"><svg class="tic-ic" viewBox="0 0 22 16" aria-hidden="true"><path d="M2 2h18v4a2 2 0 0 0 0 4v4H2v-4a2 2 0 0 0 0-4z" fill="var(--ice)" stroke="var(--ink)" stroke-width="1.4" stroke-linejoin="round"/><path d="M14 3v10" stroke="#fff" stroke-width="1.4" stroke-dasharray="2 2"/></svg><span><b id="ticketVal2">5</b> <span id="ticketWord">tickets</span> left</span><span id="ticketTimer2"></span></p>
         <button type="button" class="cta" id="againBtn"><span class="finger" aria-hidden="true"></span>Ride again</button>
         <div><button type="button" class="link" id="changeRide">Change ride or stage</button><button type="button" class="link" data-lb-open hidden>Leaderboard</button></div>
       </div>
@@ -1052,17 +1078,121 @@ function puff(x, y, n, spread, col, bvx = 0, bvy = 0) {
 }
 function pop(x, y, text, col) { S.pops.push({ x, y, text, col, life: 0.9 }); }
 
+/* Ski tickets: each solo run uses 1. One comes back every 20 minutes, up to 5. A rewarded ad gives 3. Races with friends are free. */
+const TICKET_MAX = 5, TICKET_MS = 20 * 60 * 1000, AD_GIFT = 3;
+/* Paste the AppLixir API key here after the game is approved. Empty means a 5 second test ad. */
+const ADS = { applixirKey: '', sdk: 'https://cdn.applixir.com/applixir.app.v6.1.0.js' };
+let tk = store.get('powder2-tickets', null), adBusy = false;
+function ticketsNow() {
+  const now = Date.now();
+  if (!tk || !Number.isFinite(tk.n) || !Number.isFinite(tk.t)) { tk = { n: TICKET_MAX, t: now }; store.set('powder2-tickets', tk); }
+  tk.n = Math.max(0, Math.floor(tk.n));
+  if (tk.t > now) tk.t = now; /* phone clock moved back */
+  if (tk.n >= TICKET_MAX) tk.t = now;
+  else {
+    const add = Math.floor((now - tk.t) / TICKET_MS);
+    if (add > 0) { tk.n = Math.min(TICKET_MAX, tk.n + add); tk.t = tk.n >= TICKET_MAX ? now : tk.t + add * TICKET_MS; store.set('powder2-tickets', tk); }
+  }
+  return tk;
+}
+function ticketWait() { const ms = Math.max(0, TICKET_MS - (Date.now() - tk.t)), sec = Math.ceil(ms / 1000); return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0'); }
+function useTicket() {
+  ticketsNow();
+  if (tk.n <= 0) return false;
+  if (tk.n >= TICKET_MAX) tk.t = Date.now();
+  tk.n--; store.set('powder2-tickets', tk); renderTickets();
+  return true;
+}
+function addTickets(n) { ticketsNow(); tk.n += n; if (tk.n >= TICKET_MAX) tk.t = Date.now(); store.set('powder2-tickets', tk); renderTickets(); }
+function renderTickets() {
+  ticketsNow();
+  const full = tk.n >= TICKET_MAX, wait = full ? '' : '+1 in ' + ticketWait();
+  $('ticketVal').textContent = tk.n;
+  $('ticketChip').setAttribute('aria-label', tk.n + ' ski tickets' + (full ? '' : ', next one in ' + ticketWait()));
+  $('ticketVal2').textContent = tk.n; $('ticketWord').textContent = tk.n === 1 ? 'ticket' : 'tickets'; $('ticketTimer2').textContent = wait ? '\u00b7 ' + wait : '';
+  $('ticketNext').textContent = full ? 'All tickets are full.' : 'Next free ticket in ' + ticketWait() + '.';
+  const big = $('ticketBig'), want = Math.max(TICKET_MAX, tk.n);
+  if (big.childElementCount !== want || big.dataset.n !== String(tk.n)) {
+    big.dataset.n = tk.n;
+    big.replaceChildren(...Array.from({ length: want }, (_, i) => { const t = $('ticketChip').querySelector('.tic-ic').cloneNode(true); t.classList.toggle('empty', i >= tk.n); return t; }));
+  }
+}
+function openTickets(empty) {
+  $('ticketSub').textContent = empty ? 'You are out of tickets. Watch a short ad or wait for a free one.' : 'Each run uses 1 ticket. Races with friends are free.';
+  $('ticketMsg').textContent = ''; $('ticketMsg').classList.remove('bad');
+  renderTickets(); show('tickets', true); setTimeout(() => $('adBtn').focus(), 50);
+}
+function closeTickets() { if (!adBusy) show('tickets', false); }
+function ticketMsg(text, bad) { const m = $('ticketMsg'); m.textContent = text; m.classList.toggle('bad', !!bad); }
+let sdkLoad = null;
+function loadSdk() {
+  if (window.initializeAndOpenPlayer) return Promise.resolve();
+  if (sdkLoad) return sdkLoad;
+  sdkLoad = new Promise((ok, fail) => {
+    const sc = document.createElement('script'), to = setTimeout(() => { sc.remove(); fail(new Error('timeout')); }, 10000);
+    sc.src = ADS.sdk; sc.async = true;
+    sc.onload = () => { clearTimeout(to); window.initializeAndOpenPlayer ? ok() : fail(new Error('no player')); };
+    sc.onerror = () => { clearTimeout(to); sc.remove(); fail(new Error('blocked')); };
+    document.head.appendChild(sc);
+  }).catch(err => { sdkLoad = null; throw err; });
+  return sdkLoad;
+}
+function adOpen(on) { $('adView').hidden = !on; if (!on) $('adBox').replaceChildren(); }
+function testAd() {
+  return new Promise(ok => {
+    let left = 5; const box = document.createElement('div'); box.className = 'adtest';
+    const paint = () => { box.replaceChildren(document.createTextNode('Test ad. Real ads start after the ad network approves the game.'), Object.assign(document.createElement('b'), { textContent: String(left) })); };
+    paint(); $('adBox').replaceChildren(box); adOpen(true);
+    const iv = setInterval(() => { left--; if (left <= 0) { clearInterval(iv); adOpen(false); ok('complete'); } else paint(); }, 1000);
+  });
+}
+function applixirAd() {
+  return new Promise(ok => {
+    let watched = false, started = false, over = false;
+    const finish = why => { if (over) return; over = true; clearTimeout(guard); adOpen(false); ok(watched ? 'complete' : why); };
+    const guard = setTimeout(() => { if (!started) finish('none'); }, 15000);
+    adOpen(true);
+    try {
+      window.initializeAndOpenPlayer({
+        apiKey: ADS.applixirKey,
+        injectionElementId: 'adBox',
+        adStatusCallbackFn: st => {
+          const t = st && st.type;
+          if (t === 'loaded' || t === 'started') started = true;
+          if (t === 'complete') watched = true;
+          if (t === 'allAdsCompleted') finish(started ? 'skipped' : 'none');
+          if (t === 'skipped' || t === 'manuallyEnded' || t === 'consentDeclined') finish('skipped');
+        },
+        adErrorCallbackFn: err => { console.warn('Ad error', err && err.getError ? err.getError().data : err); finish('none'); }
+      });
+    } catch (err) { console.warn('Ad error', err); finish('none'); }
+  });
+}
+async function watchAd() {
+  if (adBusy) return;
+  adBusy = true; $('adBtn').disabled = true; ticketMsg('Loading ad...');
+  let res = 'none';
+  try {
+    if (ADS.applixirKey) { await loadSdk(); res = await applixirAd(); }
+    else res = await testAd();
+  } catch (err) { console.warn('Ad load failed', err); res = 'none'; }
+  adBusy = false; $('adBtn').disabled = false;
+  if (res === 'complete') { addTickets(AD_GIFT); ticketMsg('+' + AD_GIFT + ' tickets. Have fun!'); setTimeout(() => { if (!$('ticketView').classList.contains('off')) show('tickets', false); }, 1100); }
+  else if (res === 'skipped') ticketMsg('Watch the ad to the end to get tickets.', true);
+  else ticketMsg('No ad right now. Turn off any ad blocker, or try again in a minute.', true);
+}
+
 function begin() { S.R = RIDERS[riderKey]; S.rk = riderKey; S.state = 'play'; S.vy = 140 * k; $('hud').hidden = false; $('pads').hidden = false; tone(520, 0.12, 'sine', 0.05, true); }
 function act(side = 1) {
-  if (raceOpen || R.counting || !$('shopView').hidden || !$('missionsView').hidden) return;
-  if (S.state === 'ready') { if (R.code) return; show('start', false); begin(); }
+  if (raceOpen || R.counting || !$('shopView').hidden || !$('missionsView').hidden || !$('ticketView').hidden || !$('adView').hidden) return;
+  if (S.state === 'ready') { if (R.code) return; if (!useTicket()) { openTickets(true); return; } show('start', false); begin(); }
   else if (S.state === 'play' && S.air > 0) {
     if (S.trickT - S.trickA < 1.2 && S.trickT < Math.PI * 6 - 0.1) { if (S.trickT === 0) S.trickDir = side; S.trickT += Math.PI * 2; tone(500 + S.trickT * 40, 0.1, 'triangle', 0.04, true); }
   }
-  else if (S.state === 'over' && !R.code && !entryOpen && !lbOpen && performance.now() - S.overAt > 450) { show('over', false); setEntry(false); entryMsg(''); reset(); begin(); }
+  else if (S.state === 'over' && !R.code && !entryOpen && !lbOpen && performance.now() - S.overAt > 450) { if (!useTicket()) { openTickets(true); return; } show('over', false); setEntry(false); entryMsg(''); reset(); begin(); }
 }
 function show(which, on) {
-  const el = { start: 'startView', lb: 'lbView', race: 'raceView', shop: 'shopView', missions: 'missionsView' }[which] ? $({ start: 'startView', lb: 'lbView', race: 'raceView', shop: 'shopView', missions: 'missionsView' }[which]) : $('overView');
+  const el = { start: 'startView', lb: 'lbView', race: 'raceView', shop: 'shopView', missions: 'missionsView', tickets: 'ticketView' }[which] ? $({ start: 'startView', lb: 'lbView', race: 'raceView', shop: 'shopView', missions: 'missionsView', tickets: 'ticketView' }[which]) : $('overView');
   if (on) { el.hidden = false; requestAnimationFrame(() => el.classList.remove('off')); }
   else { el.classList.add('off'); setTimeout(() => { if (el.classList.contains('off')) el.hidden = true; }, 220); }
 }
@@ -1584,7 +1714,7 @@ function start(data) {
   resize();
   window.addEventListener('resize', resize);
   $('stage').addEventListener('pointerdown', e => {
-    if (e.target.closest('.card') || lbOpen || raceOpen || R.counting || !$('shopView').hidden || !$('missionsView').hidden) return;
+    if (e.target.closest('.card') || lbOpen || raceOpen || R.counting || !$('shopView').hidden || !$('missionsView').hidden || !$('ticketView').hidden || !$('adView').hidden) return;
     e.preventDefault();
     const side = e.clientX < innerWidth / 2 ? -1 : 1;
     if (S.state === 'play') { held.set(e.pointerId, side); try { $('stage').setPointerCapture(e.pointerId); } catch (err) { /* capture unsupported */ } }
@@ -1621,6 +1751,8 @@ function start(data) {
       if (S.air > 0 && !e.repeat) act(side);
       return;
     }
+    if (!$('adView').hidden) return;
+    if (!$('ticketView').hidden) { if (e.code === 'Escape') closeTickets(); return; }
     if (entryOpen) return;
     if (lbOpen) { if (e.code === 'Escape') closeLb(); return; }
     if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); act(1); } });
@@ -1637,6 +1769,10 @@ function start(data) {
   $('missionsBtn').addEventListener('click', openMissions);
   $('shopClose').addEventListener('click', () => show('shop', false));
   $('missionsClose').addEventListener('click', () => show('missions', false));
+  $('ticketChip').addEventListener('click', () => openTickets(false));
+  $('ticketClose').addEventListener('click', closeTickets);
+  $('adBtn').addEventListener('click', watchAd);
+  renderTickets(); setInterval(() => { if (S.state !== 'play') renderTickets(); }, 1000);
   $('buyBtn').addEventListener('click', buySelected);
   document.querySelectorAll('[data-shop]').forEach(b => b.addEventListener('click', () => { shopTab = b.dataset.shop; shopSel = null; $('shopMsg').textContent = ''; renderShop(); }));
   loadMissions(); renderMissionCount(); renderWallet();
