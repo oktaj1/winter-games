@@ -1080,8 +1080,11 @@ function pop(x, y, text, col) { S.pops.push({ x, y, text, col, life: 0.9 }); }
 
 /* Ski tickets: each solo run uses 1. One comes back every 20 minutes, up to 5. A rewarded ad gives 3. Races with friends are free. */
 const TICKET_MAX = 5, TICKET_MS = 20 * 60 * 1000, AD_GIFT = 3;
-/* Paste the AppLixir API key here after the game is approved. Empty means a 5 second test ad. */
-const ADS = { applixirKey: '', sdk: 'https://cdn.applixir.com/applixir.app.v6.1.0.js' };
+/* Ads for passes, first one set wins:
+   directLink: a Monetag Direct Link. The tap opens it in a new tab, and passes come when the player returns after minSeconds.
+   applixirKey: an AppLixir rewarded video key.
+   Both empty: a 5 second test ad. */
+const ADS = { directLink: 'https://uplcm.com/4/12479274', minSeconds: 10, applixirKey: '', sdk: 'https://cdn.applixir.com/applixir.app.v6.1.0.js' };
 let tk = store.get('powder2-tickets', null), adBusy = false;
 function ticketsNow() {
   const now = Date.now();
@@ -1168,17 +1171,36 @@ function applixirAd() {
     } catch (err) { console.warn('Ad error', err); finish('none'); }
   });
 }
+/* Opens the ad page in a new tab. Must run inside the tap, before any await, or the browser blocks it. */
+function directLinkAd() {
+  return new Promise(ok => {
+    const opened = Date.now();
+    const w = window.open(ADS.directLink, '_blank');
+    if (!w) { ok('blocked'); return; }
+    try { w.opener = null; } catch (err) { /* the ad page is on another site */ }
+    ticketMsg('The ad opened in a new tab. Come back here after ' + ADS.minSeconds + ' seconds.');
+    let away = false, over = false;
+    const finish = res => { if (over) return; over = true; clearTimeout(giveUp); document.removeEventListener('visibilitychange', onVis); window.removeEventListener('blur', onAway); window.removeEventListener('focus', onBack); ok(res); };
+    const onAway = () => { away = true; };
+    const onBack = () => { if (!away) return; finish((Date.now() - opened) / 1000 >= ADS.minSeconds ? 'complete' : 'skipped'); };
+    const onVis = () => { if (document.hidden) onAway(); else onBack(); };
+    const giveUp = setTimeout(() => finish(away ? 'skipped' : 'none'), 5 * 60 * 1000);
+    document.addEventListener('visibilitychange', onVis); window.addEventListener('blur', onAway); window.addEventListener('focus', onBack);
+  });
+}
 async function watchAd() {
   if (adBusy) return;
-  adBusy = true; $('adBtn').disabled = true; ticketMsg('Loading ad...');
+  adBusy = true; $('adBtn').disabled = true; ticketMsg(ADS.directLink ? 'Opening the ad...' : 'Loading ad...');
   let res = 'none';
   try {
-    if (ADS.applixirKey) { await loadSdk(); res = await applixirAd(); }
+    if (ADS.directLink) res = await directLinkAd();
+    else if (ADS.applixirKey) { await loadSdk(); res = await applixirAd(); }
     else res = await testAd();
   } catch (err) { console.warn('Ad load failed', err); res = 'none'; }
   adBusy = false; $('adBtn').disabled = false;
   if (res === 'complete') { addTickets(AD_GIFT); ticketMsg('+' + AD_GIFT + ' passes. Have fun!'); setTimeout(() => { if (!$('ticketView').classList.contains('off')) show('tickets', false); }, 1100); }
-  else if (res === 'skipped') ticketMsg('Watch the ad to the end to get passes.', true);
+  else if (res === 'skipped') ticketMsg(ADS.directLink ? 'Stay on the ad for ' + ADS.minSeconds + ' seconds to get passes.' : 'Watch the ad to the end to get passes.', true);
+  else if (res === 'blocked') ticketMsg('Your browser blocked the ad tab. Allow pop-ups for this site and tap again.', true);
   else ticketMsg('No ad right now. Turn off any ad blocker, or try again in a minute.', true);
 }
 
