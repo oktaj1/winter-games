@@ -54,9 +54,13 @@ button{font:inherit}
 .tackle{--p:360deg;position:relative;width:96px;height:96px;border-radius:999px;border:0;background:conic-gradient(var(--accent) var(--p),rgba(255,255,255,.55) 0);display:grid;place-items:center;cursor:pointer;touch-action:none;transition:transform 120ms ease}
 .tackle span{width:84px;height:84px;border-radius:999px;background:var(--accent);color:#fff;font-weight:700;font-size:17px;display:grid;place-items:center;box-shadow:0 4px 0 var(--accent-dark)}
 .tackle.cool span{background:#d9a29d;box-shadow:none}
+.tackle.push{background:conic-gradient(var(--ice) var(--p),rgba(255,255,255,.55) 0)}
+.tackle.push span{background:var(--ice);box-shadow:0 4px 0 #0d6eab}
+.tackle.push.cool span{background:#9cc7e6;box-shadow:none}
 .tackle.on{transform:scale(.92)}
 .tackle:focus-visible{outline:3px solid var(--ice);outline-offset:3px}
 .toast{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 132px);transform:translateX(-50%);background:var(--ink);color:#fff;font-weight:600;font-size:15px;border-radius:999px;padding:6px 14px;pointer-events:none;white-space:nowrap}
+.banner.long{font-size:clamp(30px,8.5vw,44px);-webkit-text-stroke:7px var(--ink)}
 .banner{position:absolute;left:0;right:0;top:34%;text-align:center;pointer-events:none;font-weight:700;font-size:clamp(40px,12vw,64px);line-height:1.05;color:#fff;-webkit-text-stroke:8px var(--ink);paint-order:stroke fill;letter-spacing:-.02em;padding:0 16px}
 .overlay{position:absolute;inset:0;display:grid;place-items:center;padding:24px max(5vw,16px);background:var(--scrim);transition:opacity 200ms ease;overflow-y:auto}
 .overlay.off{opacity:0;pointer-events:none}
@@ -110,7 +114,7 @@ h2{margin:0 0 4px;font-size:28px;letter-spacing:-.02em}
       <button type="button" class="pad" id="padL" aria-label="Turn left"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M16 5l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <button type="button" class="pad" id="padR" aria-label="Turn right"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M10 5l8 8-8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </div>
-    <button type="button" class="tackle" id="tackleBtn" aria-label="Tackle"><span>Tackle</span></button>
+    <button type="button" class="tackle" id="tackleBtn" aria-label="Freeze"><span id="tackleText">Freeze</span></button>
   </div>
 
   <div class="overlay" id="menuView">
@@ -120,9 +124,10 @@ h2{margin:0 0 4px;font-size:28px;letter-spacing:-.02em}
       <p class="sub">Red chases, Blue runs. A tackle freezes a runner in ice. Teammates touch them to free them. Then swap sides.</p>
       <ul class="how">
         <li><i style="background:var(--ink)">&#8596;</i>Hold the arrow buttons to turn</li>
-        <li><i style="background:var(--accent)">!</i>Tap Tackle to tackle</li>
+        <li><i style="background:var(--accent)">!</i>Chasing: tap Freeze to freeze a runner</li>
+        <li><i style="background:var(--ice)">!</i>Running: tap Push to knock a chaser down</li>
         <li><i style="background:var(--ok)">+</i>Stand next to a frozen teammate to free them</li>
-        <li><i style="background:var(--ice)">2</i>Each team chases once. Faster freezing wins</li>
+        <li><i style="background:var(--ink)">2</i>Each team chases once. Faster freezing wins</li>
       </ul>
       <button type="button" class="cta" id="friendsBtn">Play with friends</button>
       <div><button type="button" class="btn2" id="practiceBtn">Practice vs bots</button></div>
@@ -377,7 +382,7 @@ function clearSkaters() { for (const s of G.sk) scene.remove(s.P.root); G.sk = [
 /* Chasers start on the left, runners spread on the right. */
 function spawn() {
   const ch = G.sk.filter(isChaser).sort((a, b) => a.id < b.id ? -1 : 1), ru = G.sk.filter(s => !isChaser(s)).sort((a, b) => a.id < b.id ? -1 : 1);
-  ch.forEach((s, i) => { s.x = -RX + 3; s.z = (i - (ch.length - 1) / 2) * 3; s.h = Math.PI / 2; });
+  ch.forEach((s, i) => { s.x = -RX + 8; s.z = (i - (ch.length - 1) / 2) * 3; s.h = Math.PI / 2; });
   ru.forEach((s, i) => { s.x = 2 + (i % 2) * 2; s.z = (i - (ru.length - 1) / 2) * 3.5; s.h = Math.PI / 2; });
   for (const s of G.sk) { s.vx = s.vz = 0; s.lungeT = s.downT = s.upT = s.cool = s.rescue = 0; s.lastHit = {}; }
 }
@@ -475,7 +480,7 @@ function contact(a, b) {
     tackleFx((a.x + b.x) / 2, (a.z + b.z) / 2, isChaser(att));
     if (G.online) { if (att.isMe) sendEvent(newEid(), { k: 'hit', to: vic.id, vx: kx, vz: kz }); }
     else { if (isChaser(att)) freezeEvent({ k: 'hit', by: att.id, to: vic.id, t: performance.now() }); else knockDown(vic, kx, kz); }
-    if (att.isMe) toast(isChaser(att) ? 'You froze ' + vic.name + '!' : 'You knocked ' + vic.name + ' down!');
+    if (att.isMe) toast(isChaser(att) ? 'You froze ' + vic.name + '!' : 'You pushed ' + vic.name + ' down. Run!');
     return;
   }
   if (d >= min) return;
@@ -528,7 +533,8 @@ function beginHalf(goAt, startMs) {
   showHud(true); $('banner').hidden = true;
   show('menu', false); show('end', false); show('online', false);
   const meChase = G.me && isChaser(G.me);
-  bannerText(meChase ? 'You chase!' : 'You run!');
+  const other = G.half === 1 ? 'blue' : 'red';
+  bannerText(meChase ? 'You chase! Freeze the ' + other + ' team' : 'You run! Escape the ' + (other === 'blue' ? 'red' : 'blue') + ' team');
 }
 function halfResult() {
   const n = runners().length, f = F.allAt ? n : F.frozen.size;
@@ -676,7 +682,7 @@ const buzz = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch
 const puffGeo = new THREE.SphereGeometry(0.12, 6, 4), puffMat = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.9 });
 const shardGeo = new THREE.TetrahedronGeometry(0.14), shardMat = fixCol(new THREE.MeshStandardMaterial({ color: '#bfe6ff', transparent: true, opacity: 0.9, roughness: 0.1 }));
 const wordTex = word => { const c = document.createElement('canvas'); c.width = 384; c.height = 128; const g = c.getContext('2d'); g.font = '700 80px Fredoka, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 16; g.strokeStyle = '#0e2236'; g.lineJoin = 'round'; g.strokeText(word, 192, 66); g.fillStyle = word === 'FROZEN!' ? '#bfe6ff' : '#ffffff'; g.fillText(word, 192, 66); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t; };
-const bamTex = wordTex('BAM!'), frozenTex = wordTex('FROZEN!');
+const bamTex = wordTex('PUSH!'), frozenTex = wordTex('FROZEN!');
 function shards(x, z) {
   const parts = [];
   for (let i = 0; i < 16; i++) { const m = new THREE.Mesh(shardGeo, shardMat.clone()); m.position.set(x, 0.6 + Math.random() * 1.6, z); scene.add(m); parts.push({ m, vx: (Math.random() - 0.5) * 6, vy: 1 + Math.random() * 4, vz: (Math.random() - 0.5) * 6 }); }
@@ -829,7 +835,7 @@ function pointArrow() {
 }
 let toastTimer = 0;
 function toast(text) { if (!text) return; const el = $('toast'); el.textContent = text; el.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.hidden = true; }, 1900); }
-function bannerText(tx) { const b = $('banner'); b.textContent = tx; b.hidden = false; }
+function bannerText(tx) { const b = $('banner'); b.textContent = tx; b.hidden = false; b.classList.toggle('long', tx.length > 14); }
 function showHud(on) { $('hud').hidden = !on; $('pads').hidden = !on; if (!on) { $('toast').hidden = true; $('arrow').hidden = true; } }
 let hudKey = '';
 function renderHud() {
@@ -853,6 +859,9 @@ function renderHud() {
   if (me.rescue > 0) { const mate = G.sk.find(s => s.id === me.rescueId); $('rescueText').textContent = 'Saving ' + (mate ? mate.name : '') + '...'; $('rescueBar').style.width = clamp(me.rescue / RESCUE_T * 100, 0, 100) + '%'; }
   const tb = $('tackleBtn'), ready = me.cool <= 0 && !frozen && me.downT <= 0;
   tb.classList.toggle('cool', !ready);
+  tb.classList.toggle('push', !chase);
+  const word = chase ? 'Freeze' : 'Push';
+  if ($('tackleText').textContent !== word) { $('tackleText').textContent = word; tb.setAttribute('aria-label', word); }
   tb.style.setProperty('--p', ((1 - me.cool / COOLDOWN) * 360).toFixed(0) + 'deg');
 }
 
